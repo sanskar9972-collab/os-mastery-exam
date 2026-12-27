@@ -8,9 +8,6 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
-  Copy,
-  Check,
-  AlertCircle,
   FlaskConical,
   ChevronLeft,
   ChevronRight,
@@ -25,8 +22,6 @@ import {
   Home,
   Search,
   X,
-  Maximize2,
-  Columns2,
   Keyboard,
   FileText,
   ListOrdered,
@@ -43,13 +38,11 @@ import type {
   YouTubeLecture,
 } from '../types/os';
 import { getLectureQuizQuestions } from '../data/lectureQuizzes';
-import { getLectureVisualNote } from '../data/lectureNotes';
 import { TopicQuizPanel } from './TopicQuizPanel';
 import { LectureQuickQuizPanel } from './LectureQuickQuizPanel';
-import { LectureDiagram } from './LectureDiagram';
 import { RichText } from './RichText';
 
-type BelowTab = 'notes' | 'quiz' | 'questions' | 'lab';
+type BelowTab = 'quiz' | 'questions' | 'lab';
 type PlaylistMode = 'module' | 'sequential';
 type PlaylistFilter = 'all' | 'core' | 'practice';
 type RightPanelMode = 'playlist' | 'quiz';
@@ -70,6 +63,7 @@ interface TopicStudyViewProps {
   onCompleteQuiz: (topicId: TopicId, scorePct: number, correct: number, total: number) => void;
   onSaveLectureQuizResult: (lectureId: string, correct: number, total: number) => void;
   onSelectTopic: (topicId: TopicId, lectureId?: string) => void;
+  onOpenNotes: (topicId: TopicId, lectureId?: string) => void;
   onOpenLab: (labId: 'cpu' | 'banker' | 'memory' | 'disk' | 'distributed') => void;
   onNavigatePractice?: () => void;
   onAskAgent: (prompt: string) => void;
@@ -310,6 +304,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   onCompleteQuiz,
   onSaveLectureQuizResult,
   onSelectTopic,
+  onOpenNotes,
   onOpenLab,
   onNavigatePractice,
   onAskAgent,
@@ -337,14 +332,11 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   });
   const [playlistFilter, setPlaylistFilter] = useState<PlaylistFilter>('all');
   const [playlistSearch, setPlaylistSearch] = useState<string>('');
-  const [cinemaMode, setCinemaMode] = useState<boolean>(false);
   const [rightPanelMode, setRightPanelMode] = useState<RightPanelMode>('playlist');
   const [moduleQuizAutoLoaded, setModuleQuizAutoLoaded] = useState<boolean>(false);
   const [showFullModuleQuiz, setShowFullModuleQuiz] = useState<boolean>(true);
   const [showLectureQuizInTab, setShowLectureQuizInTab] = useState<boolean>(true);
-  const [showFullModuleNotes, setShowFullModuleNotes] = useState<boolean>(false);
-  const [belowTab, setBelowTab] = useState<BelowTab>('notes');
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [belowTab, setBelowTab] = useState<BelowTab>('quiz');
   const [expandedQIds, setExpandedQIds] = useState<Record<string, boolean>>({});
   const [pendingInternalNavKey, setPendingInternalNavKey] = useState<string | null>(null);
   const [externalSyncedKey, setExternalSyncedKey] = useState<string | null>(null);
@@ -382,7 +374,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
       setIsPlaying(wasInternalCrossModNav ? true : Boolean(autoPlayOnInit));
       setRightPanelMode('playlist');
       setShowLectureQuizInTab(true);
-      setShowFullModuleNotes(false);
 
       if (!wasInternalCrossModNav && initialLectureId && nextLecId) {
         setExternalSyncedKey(targetKey);
@@ -394,7 +385,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
         setModuleQuizAutoLoaded(false);
         setShowFullModuleQuiz(true);
         if (belowTab === 'lab' && !module.relatedLabId) {
-          setBelowTab('notes');
+          setBelowTab('quiz');
         }
       }
     }
@@ -566,12 +557,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
     );
   }, [allSequentialLectures, allPracticeLectures, playlistFilter, playlistSearch]);
 
-  const copyCode = (key: string, text: string) => {
-    navigator.clipboard?.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1600);
-  };
-
   const toggleExpand = (id: string) => {
     setExpandedQIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -581,13 +566,11 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
     setIsPlaying(true);
     setRightPanelMode('playlist');
     setShowLectureQuizInTab(true);
-    setShowFullModuleNotes(false);
   };
 
   const handleSelectGlobalLecture = (entry: GlobalLectureEntry) => {
     setRightPanelMode('playlist');
     setShowLectureQuizInTab(true);
-    setShowFullModuleNotes(false);
     if (entry.topicId === module.id) {
       setActiveLectureIdx(entry.indexInModule);
       setIsPlaying(true);
@@ -600,7 +583,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   const handlePrevLesson = useCallback(() => {
     setRightPanelMode('playlist');
     setShowLectureQuizInTab(true);
-    setShowFullModuleNotes(false);
     if (playlistMode === 'sequential' && prevSequentialEntry) {
       if (prevSequentialEntry.topicId === module.id) {
         setActiveLectureIdx(prevSequentialEntry.indexInModule);
@@ -624,7 +606,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   const handleNextLesson = useCallback(() => {
     setRightPanelMode('playlist');
     setShowLectureQuizInTab(true);
-    setShowFullModuleNotes(false);
     if (playlistMode === 'sequential' && nextSequentialEntry) {
       if (nextSequentialEntry.topicId === module.id) {
         setActiveLectureIdx(nextSequentialEntry.indexInModule);
@@ -655,7 +636,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
   const openRightQuizPanel = useCallback(() => {
     setRightPanelMode('quiz');
-    setCinemaMode(false);
     if (typeof window !== 'undefined' && window.innerWidth < 1280) {
       setTimeout(() => {
         rightSidebarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -684,9 +664,8 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
       const completesEntireModule =
         module.lectures.length > 0 && remainingOtherUnwatched === 0;
 
-      // Immediately open the right-side Quick Check and exit focus/cinema mode
+      // Immediately open the right-side Quick Check
       setRightPanelMode('quiz');
-      setCinemaMode(false);
 
       if (completesEntireModule) {
         // Auto-load the Full Module Mastery Quiz (10–15 Qs)
@@ -820,30 +799,20 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
             </span>
           )}
 
-          {/* Focus / Split View Toggle */}
-          {activeLecture && (
-            <button
-              onClick={() => setCinemaMode((c) => !c)}
-              className={`hidden xl:inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-bold transition-colors duration-150 ${
-                cinemaMode
-                  ? 'border-[#08BD80] bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300'
-                  : 'border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/80 text-[#3C4852] dark:text-slate-200 hover:border-[#08BD80]/55'
-              }`}
-              title={cinemaMode ? 'Restore 2-column Split View' : 'Expand Video Player to Focus View'}
-            >
-              {cinemaMode ? (
-                <>
-                  <Columns2 className="h-3.5 w-3.5 text-[#08BD80]" />
-                  Split View
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="h-3.5 w-3.5 text-[#08BD80]" />
-                  Focus View
-                </>
-              )}
-            </button>
-          )}
+          {/* Open Lecture Notes on a Dedicated Separate Page */}
+          <button
+            type="button"
+            onClick={() => onOpenNotes(module.id, activeLecture?.id)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/90 dark:border-emerald-500/35 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-[#08BD80] hover:text-white dark:hover:bg-[#08BD80] dark:hover:text-white hover:border-[#08BD80]"
+            title={
+              activeLecture
+                ? `Open Notes for ${activeLecture.title} on a separate page`
+                : `Open Notes for Module ${String(module.moduleNumber).padStart(2, '0')}`
+            }
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0" />
+            <span>{activeLecture ? 'Lecture Notes' : 'Module Notes'}</span>
+          </button>
 
           {isMastered && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] dark:bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-[#047857] dark:text-emerald-300">
@@ -853,12 +822,8 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
         </div>
       </div>
 
-      {/* Main Classroom Grid: Split View (2-col) vs Focus View (1-col with playlist underneath) */}
-      <div
-        className={`grid grid-cols-1 gap-4 xl:gap-5 items-start ${
-          cinemaMode ? '' : 'lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px]'
-        }`}
-      >
+      {/* Main Classroom Grid: Balanced 2-Column Split Layout */}
+      <div className="grid grid-cols-1 gap-4 xl:gap-5 items-start lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px]">
         {/* LEFT / PRIMARY COLUMN: VIDEO THEATRE OR SELF-STUDY BANNER + ACTIVE LESSON CARD + TABS */}
         <div className="min-w-0 space-y-4">
           {activeLecture ? (
@@ -866,13 +831,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
               {/* Video Theatre Card — viewport-height capped so full video + controls fit cleanly on every laptop */}
               <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-slate-950 shadow-md dark:shadow-[0_10px_28px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-slate-900/5 dark:ring-white/[0.04]">
                 {/* Compact 16:9 Player bounded to fit cleanly above the fold */}
-                <div
-                  className={`relative w-full bg-slate-950 flex items-center justify-center ${
-                    cinemaMode
-                      ? 'aspect-video max-h-[calc(100vh-11rem)]'
-                      : 'aspect-video max-h-[calc(100vh-14.5rem)]'
-                  }`}
-                >
+                <div className="relative w-full bg-slate-950 flex items-center justify-center aspect-video max-h-[calc(100vh-14.5rem)]">
                   {isPlaying ? (
                     <iframe
                       key={activeLecture.id}
@@ -890,7 +849,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       <img
                         src={`https://img.youtube.com/vi/${activeLecture.youtubeId}/hqdefault.jpg`}
                         alt={activeLecture.title}
-                        className="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-90"
+                        className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-90"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/35" />
 
@@ -1142,14 +1101,14 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
                 <div className="grid gap-2.5 sm:grid-cols-2 pt-1">
                   <button
-                    onClick={() => scrollToBelowTab('notes')}
+                    onClick={() => onOpenNotes(module.id)}
                     className="flex items-center gap-3 rounded-2xl bg-[#08BD80] px-4 py-3.5 text-left text-white shadow-sm shadow-[#08BD80]/25 transition-all duration-150 hover:bg-[#06A46F]"
                   >
                     <BookOpen className="h-5 w-5 shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold">Study Deep-Dive Notes &amp; Linux Code</div>
+                      <div className="text-xs font-extrabold">Open Deep-Dive Notes &amp; Linux Code</div>
                       <div className="text-[11px] text-emerald-100">
-                        {module.sections.length} annotated sections &amp; tables below
+                        {module.sections.length} annotated sections on dedicated notes page
                       </div>
                     </div>
                   </button>
@@ -1215,12 +1174,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
             <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 px-2.5 pt-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               {[
                 {
-                  id: 'notes' as const,
-                  label: 'Lesson Notes',
-                  icon: BookOpen,
-                  badge: `${module.sections.length}`,
-                },
-                {
                   id: 'quiz' as const,
                   label: 'Concept Quiz',
                   icon: Brain,
@@ -1273,354 +1226,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 );
               })}
             </div>
-
-            {/* TAB 1: PER-LECTURE VISUAL SUMMARY & DIAGRAMS (+ OPTIONAL FULL MODULE NOTES) */}
-            {belowTab === 'notes' && (() => {
-              const lecNote = getLectureVisualNote(activeLecture?.courseLecNumber);
-              const showModuleSections = !lecNote || showFullModuleNotes;
-
-              return (
-              <div className="space-y-5">
-                {lecNote && activeLecture && (
-                  <div className="space-y-5">
-                    {/* Lecture Summary + Visual Diagram Hero Card */}
-                    <article className="rounded-2xl border border-emerald-200/80 dark:border-emerald-500/35 bg-white dark:bg-slate-900/90 p-6 shadow-[0_2px_10px_rgba(8,189,128,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] space-y-5">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#08BD80] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-white">
-                              LEC {String(lecNote.lecNumber).padStart(2, '0')} VISUAL NOTES
-                            </span>
-                            <span className="rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/80 px-2.5 py-0.5 text-[11px] font-bold text-[#64748B] dark:text-slate-300">
-                              {activeLecture.channel} · {activeLecture.duration}
-                            </span>
-                          </div>
-                          <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#1E293B] dark:text-white leading-snug">
-                            {lecNote.headline}
-                          </h2>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onAskAgent(
-                              `Explain Lecture ${lecNote.lecNumber} (${lecNote.headline}) step-by-step with an example and common exam traps.`
-                            )
-                          }
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3.5 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
-                        >
-                          <Sparkles className="h-3.5 w-3.5 text-[#08BD80]" />
-                          Ask Doubt Agent
-                        </button>
-                      </div>
-
-                      <div className="text-sm sm:text-[15px] leading-relaxed text-[#3C4852] dark:text-slate-200">
-                        <RichText text={lecNote.summary} />
-                      </div>
-
-                      {/* Visual Lecture Diagram */}
-                      <LectureDiagram
-                        kind={lecNote.diagramKind}
-                        caption={lecNote.diagramCaption}
-                        highlights={lecNote.diagramHighlights}
-                        lectureTitle={lecNote.headline}
-                      />
-
-                      {/* Core Concepts Breakdown Grid */}
-                      <div>
-                        <div className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-                          Key Concepts Covered in Lecture {String(lecNote.lecNumber).padStart(2, '0')}
-                        </div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {lecNote.keyConcepts.map((kc, kIdx) => (
-                            <div
-                              key={kIdx}
-                              className="rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-slate-950/65 p-4 space-y-1.5 transition-colors duration-150 hover:border-[#08BD80]/45"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#08BD80]/15 font-mono text-[10px] font-extrabold text-[#047857] dark:text-emerald-300">
-                                  {kIdx + 1}
-                                </span>
-                                <h3 className="font-display text-sm font-extrabold text-[#1E293B] dark:text-white">
-                                  {kc.title}
-                                </h3>
-                              </div>
-                              <div className="text-xs sm:text-[13px] leading-relaxed text-[#3C4852] dark:text-slate-300">
-                                <RichText text={kc.detail} />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Formula / Worked Trace Block */}
-                      {lecNote.formulaOrTrace && (
-                        <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5]/70 dark:bg-emerald-500/10 px-4 py-3.5">
-                          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#047857] dark:text-emerald-300">
-                            Key Formula / Worked Trace
-                          </div>
-                          <pre className="mt-1.5 overflow-x-auto font-mono text-xs sm:text-[13px] font-semibold leading-relaxed text-[#1E293B] dark:text-emerald-100 whitespace-pre-wrap">
-                            {lecNote.formulaOrTrace}
-                          </pre>
-                        </div>
-                      )}
-
-                      {/* Exam Takeaway Callout */}
-                      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-950 dark:text-amber-100">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                        <div>
-                          <span className="font-bold">Exam Takeaway: </span>
-                          <RichText text={lecNote.examTakeaway} inline />
-                        </div>
-                      </div>
-
-                      {/* Quick Action Strip: Check Understanding */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 dark:border-slate-800/80 pt-4">
-                        <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
-                          Finished reviewing Lecture {String(lecNote.lecNumber).padStart(2, '0')} notes?
-                        </span>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (cinemaMode) setCinemaMode(false);
-                              setRightPanelMode('quiz');
-                            }}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#08BD80] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition-colors duration-150 hover:bg-[#06A46F]"
-                          >
-                            <Zap className="h-3.5 w-3.5 fill-current" />
-                            Take Lecture {String(lecNote.lecNumber).padStart(2, '0')} Quick Check (3 Qs)
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-
-                    {/* Optional Collapsible Full Module Deep-Dive Reference Toggle */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-slate-900/90 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] px-5 py-3.5">
-                      <div>
-                        <div className="text-xs font-extrabold text-[#1E293B] dark:text-white">
-                          Full Module {String(module.moduleNumber).padStart(2, '0')} Deep-Dive Reference Sheet
-                        </div>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400">
-                          Optional — expand all {module.sections.length} comprehensive module sections, code snippets &amp; comparison tables.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowFullModuleNotes((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition-colors duration-150 hover:border-[#08BD80]/55"
-                      >
-                        {showFullModuleNotes ? (
-                          <>
-                            Hide Module Reference
-                            <ChevronUp className="h-3.5 w-3.5" />
-                          </>
-                        ) : (
-                          <>
-                            View Full Module Notes ({module.sections.length})
-                            <ChevronDown className="h-3.5 w-3.5" />
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {showModuleSections && (
-                <>
-                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-                      Module {String(module.moduleNumber).padStart(2, '0')} Content
-                    </div>
-                    <button
-                      onClick={() =>
-                        onAskAgent(
-                          `Give me a crisp high-yield cheat sheet for "${module.title}" covering key formulas, exam traps, and top interview takeaways.`
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 text-[#08BD80]" />
-                      Generate Quick Cheat Sheet
-                    </button>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[#64748B] dark:text-slate-300">
-                    {module.overview}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {module.syllabusCoverage.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-md border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/70 px-2.5 py-1 text-[11px] font-semibold text-[#3C4852] dark:text-slate-200"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {module.sections.map((section, idx) => (
-                  <section
-                    key={`${module.id}-sec-${idx}`}
-                    className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#1E293B] dark:text-white">
-                        <span className="mr-2 font-mono text-sm text-[#08BD80]">
-                          {module.moduleNumber}.{idx + 1}
-                        </span>
-                        {section.heading}
-                      </h2>
-                      <button
-                        onClick={() =>
-                          onAskAgent(
-                            `Explain "${section.heading}" from ${module.title} in simpler terms with a concrete example.`
-                          )
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-[#047857] dark:text-[#08BD80] transition hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        Doubt Agent
-                      </button>
-                    </div>
-
-                    <div className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#3C4852] dark:text-slate-300">
-                      <RichText text={section.summary} />
-                    </div>
-
-                    <ul className="mt-4 space-y-2">
-                      {section.keyPoints.map((pt, pIdx) => (
-                        <li
-                          key={pIdx}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-[#3C4852] dark:text-slate-300"
-                        >
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#08BD80]" />
-                          <RichText text={pt} inline />
-                        </li>
-                      ))}
-                    </ul>
-
-                    {section.formula && (
-                      <div className="mt-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5]/70 dark:bg-emerald-500/10 px-4 py-3.5">
-                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#047857] dark:text-emerald-300">
-                          Key Formula / Relation
-                        </div>
-                        <div className="mt-1 font-mono text-sm font-semibold text-[#1E293B] dark:text-emerald-100 whitespace-pre-wrap">
-                          {section.formula}
-                        </div>
-                      </div>
-                    )}
-
-                    {section.comparisonTable && (
-                      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                        <table className="w-full border-collapse text-left text-xs sm:text-sm">
-                          <thead>
-                            <tr className="bg-[#F7F9FB] dark:bg-slate-800/90 text-[#1E293B] dark:text-white border-b border-slate-200 dark:border-slate-700">
-                              {section.comparisonTable.headers.map((h, hIdx) => (
-                                <th key={hIdx} className="px-4 py-2.5 font-bold">
-                                  {h}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {section.comparisonTable.rows.map((row, rIdx) => (
-                              <tr
-                                key={rIdx}
-                                className="bg-white dark:bg-slate-900/50 hover:bg-[#F7F9FB] dark:hover:bg-slate-800/40"
-                              >
-                                {row.map((cell, cIdx) => (
-                                  <td
-                                    key={cIdx}
-                                    className={`px-4 py-2.5 text-[#3C4852] dark:text-slate-300 ${
-                                      cIdx === 0 ? 'font-bold text-[#1E293B] dark:text-white' : ''
-                                    }`}
-                                  >
-                                    {cell}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-
-                    {section.codeSnippet && (
-                      <div className="mt-4 overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-                        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-2">
-                          <div className="flex items-center gap-2">
-                            <span className="rounded bg-[#08BD80]/20 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">
-                              {section.codeSnippet.language}
-                            </span>
-                            <span className="text-xs font-semibold text-slate-300">
-                              {section.codeSnippet.title}
-                            </span>
-                          </div>
-                          <button
-                            onClick={() => copyCode(`${module.id}-${idx}`, section.codeSnippet!.code)}
-                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-400 hover:bg-slate-800 hover:text-white"
-                          >
-                            {copiedKey === `${module.id}-${idx}` ? (
-                              <>
-                                <Check className="h-3.5 w-3.5 text-[#08BD80]" /> Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3.5 w-3.5" /> Copy
-                              </>
-                            )}
-                          </button>
-                        </div>
-                        <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-200">
-                          <code>{section.codeSnippet.code}</code>
-                        </pre>
-                      </div>
-                    )}
-
-                    {section.examTip && (
-                      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-950 dark:text-amber-200">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                        <div>
-                          <span className="font-bold">Exam &amp; Interview Edge: </span>
-                          <RichText text={section.examTip} inline />
-                        </div>
-                      </div>
-                    )}
-                  </section>
-                ))}
-
-                {/* Prescribed Textbooks & Quiz CTA */}
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                  <div>
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-                      EXAM Prescribed Textbook References
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap gap-2">
-                      {module.textbookRefs.map((ref) => (
-                        <span
-                          key={ref}
-                          className="rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-[#3C4852] dark:text-slate-300"
-                        >
-                          {ref}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => scrollToBelowTab('quiz')}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#08BD80] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition hover:bg-[#06A46F]"
-                  >
-                    <Brain className="h-4 w-4" />
-                    Take Concept Quiz ({module.quiz.length} Qs)
-                  </button>
-                </div>
-                </>
-                )}
-              </div>
-              );
-            })()}
 
             {/* TAB 2: CONCEPT MASTERY QUIZ (CURRENT LECTURE FIRST + FULL MODULE ASSESSMENT BELOW) */}
             {belowTab === 'quiz' && (
@@ -1949,12 +1554,10 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           </div>
         </div>
 
-        {/* RIGHT COLUMN (OR UNDERNEATH IN FOCUS VIEW): PLAYLIST / LECTURE QUICK-QUIZ SIDEBAR */}
+        {/* RIGHT COLUMN: PLAYLIST / LECTURE QUICK-QUIZ SIDEBAR */}
         <aside
           ref={rightSidebarRef}
-          className={`${
-            cinemaMode ? 'max-h-[75vh]' : 'lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-9.25rem)] max-h-[82vh]'
-          } flex flex-col scroll-mt-16 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden`}
+          className="lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-9.25rem)] max-h-[82vh] flex flex-col scroll-mt-16 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden"
         >
           {/* Top-Level Right Panel Switcher: Playlist | Lecture Quiz (3 Qs) */}
           {activeLecture && (

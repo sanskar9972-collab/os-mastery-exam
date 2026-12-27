@@ -28,6 +28,7 @@ import {
 } from './data/driveAnalysis';
 import { DashboardView } from './components/DashboardView';
 import { TopicStudyView } from './components/TopicStudyView';
+import { LectureNotesView } from './components/LectureNotesView';
 import { QuestionVaultView } from './components/QuestionVaultView';
 import { PracticeSetsView } from './components/PracticeSetsView';
 import { OsLabsHub } from './components/labs/OsLabsHub';
@@ -42,7 +43,7 @@ import {
   type LabId,
 } from './utils/router';
 
-type MainView = 'dashboard' | 'topic' | 'vault' | 'practice' | 'labs';
+type MainView = 'dashboard' | 'topic' | 'notes' | 'vault' | 'practice' | 'labs';
 
 const THEME_STORAGE_KEY = 'osexam_theme_v3';
 const LAST_LECTURE_STORAGE_KEY = 'osexam_last_lecture';
@@ -110,6 +111,8 @@ function getPageTitle(view: MainView): string {
       return 'OS Mastery — Complete Operating Systems Course';
     case 'topic':
       return 'OS Mastery — Classroom';
+    case 'notes':
+      return 'OS Mastery — Lecture Notes';
     case 'practice':
       return 'OS Mastery — Practice Sets';
     case 'vault':
@@ -143,25 +146,25 @@ export default function App() {
     );
     const resumeTarget = savedLast ?? getDefaultLectureTarget();
 
-    if (parsed.view === 'topic') {
+    if (parsed.view === 'topic' || parsed.view === 'notes') {
       const normalizedParsedLectureId = parsed.lectureId
         ? normalizeLecId(parsed.lectureId)
         : undefined;
       const target = parsed.topicId
         ? resolveLectureForTopic(parsed.topicId, normalizedParsedLectureId)
         : resumeTarget;
+      const mod = ALL_MODULES.find((m) => m.id === target.topicId);
+      const hasLectures = Boolean(mod && mod.lectures.length > 0);
       return {
-        view: 'topic' as MainView,
+        view: parsed.view as MainView,
         topicId: target.topicId,
-        lectureId: target.lectureId,
+        lectureId: hasLectures ? target.lectureId : undefined,
         paperId: undefined as string | undefined,
         setId: undefined as string | undefined,
         labId: 'cpu' as LabId,
-        canonicalRoute: {
-          view: 'topic',
-          topicId: target.topicId,
-          lectureId: target.lectureId,
-        } as AppRoute,
+        canonicalRoute: (hasLectures
+          ? { view: parsed.view, topicId: target.topicId, lectureId: target.lectureId }
+          : { view: parsed.view, topicId: target.topicId }) as AppRoute,
       };
     }
 
@@ -286,7 +289,7 @@ export default function App() {
       setMobileMenuOpen(false);
       setAutoPlayLecture(false);
 
-      if (route.view === 'topic') {
+      if (route.view === 'topic' || route.view === 'notes') {
         const resumeTarget =
           resolveValidLastLecture(lastLectureRef.current) ?? getDefaultLectureTarget();
         const normalizedRouteLectureId = route.lectureId
@@ -295,11 +298,15 @@ export default function App() {
         const target = route.topicId
           ? resolveLectureForTopic(route.topicId, normalizedRouteLectureId)
           : resumeTarget;
+        const mod = ALL_MODULES.find((m) => m.id === target.topicId);
+        const hasLectures = Boolean(mod && mod.lectures.length > 0);
         setActiveTopicId(target.topicId);
-        setRequestedLectureId(target.lectureId);
+        setRequestedLectureId(hasLectures ? target.lectureId : undefined);
         setRequestedPlaylistMode(undefined);
-        setClassroomKey((k) => k + 1);
-        setActiveView('topic');
+        if (route.view === 'topic') {
+          setClassroomKey((k) => k + 1);
+        }
+        setActiveView(route.view);
       } else if (route.view === 'practice') {
         setActivePaperId(route.paperId);
         setActiveSetId(route.setId);
@@ -398,6 +405,23 @@ export default function App() {
     pushRoute({ view: 'topic', topicId: resolved.topicId, lectureId: resolved.lectureId });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleOpenNotes = useCallback((topicId: TopicId, lectureId?: string) => {
+    const mod = ALL_MODULES.find((m) => m.id === topicId) ?? ALL_MODULES[0];
+    const hasLectures = mod.lectures.length > 0;
+    const resolved = hasLectures ? resolveLectureForTopic(mod.id, lectureId) : null;
+    setActiveTopicId(mod.id);
+    setRequestedLectureId(resolved?.lectureId);
+    setAutoPlayLecture(false);
+    setActiveView('notes');
+    setMobileMenuOpen(false);
+    pushRoute(
+      resolved
+        ? { view: 'notes', topicId: mod.id, lectureId: resolved.lectureId }
+        : { view: 'notes', topicId: mod.id }
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleResumeLecture = (
     topicId: TopicId,
@@ -625,7 +649,8 @@ export default function App() {
           <nav className="hidden lg:flex items-center gap-0.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/80 bg-slate-100/80 dark:bg-slate-900/75 p-1 shrink-0 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active = activeView === item.id;
+              const active =
+                activeView === item.id || (activeView === 'notes' && item.id === 'topic');
               return (
                 <button
                   key={item.id}
@@ -837,10 +862,23 @@ export default function App() {
             onCompleteQuiz={handleCompleteQuiz}
             onSaveLectureQuizResult={handleSaveLectureQuizResult}
             onSelectTopic={handleSelectTopic}
+            onOpenNotes={handleOpenNotes}
             onOpenLab={handleOpenLab}
             onNavigatePractice={() => handleNavigateView('practice')}
             onAskAgent={handleAskAgent}
             onBackHome={() => handleNavigateView('dashboard')}
+          />
+        )}
+
+        {activeView === 'notes' && activeModule && (
+          <LectureNotesView
+            module={activeModule}
+            allModules={allModules}
+            lectureId={requestedLectureId}
+            onBackToClassroom={handleSelectTopic}
+            onBackHome={() => handleNavigateView('dashboard')}
+            onOpenNotes={handleOpenNotes}
+            onAskAgent={handleAskAgent}
           />
         )}
 

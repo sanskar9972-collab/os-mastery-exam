@@ -13,6 +13,7 @@ export const VALID_LAB_IDS: readonly LabId[] = [
 export type AppRoute =
   | { view: 'dashboard' }
   | { view: 'topic'; topicId?: TopicId; lectureId?: string }
+  | { view: 'notes'; topicId?: TopicId; lectureId?: string }
   | { view: 'practice'; paperId?: string; setId?: string }
   | { view: 'vault' }
   | { view: 'labs'; labId?: LabId };
@@ -47,6 +48,17 @@ export function parseRoute(pathname: string, validTopicIds: TopicId[]): AppRoute
         : { view: 'topic', topicId: rawTopicId as TopicId };
     }
     return { view: 'topic' };
+  }
+
+  if (head === 'notes') {
+    const rawTopicId = segments[1];
+    const rawLectureId = segments[2];
+    if (rawTopicId && validTopicIds.includes(rawTopicId as TopicId)) {
+      return rawLectureId
+        ? { view: 'notes', topicId: rawTopicId as TopicId, lectureId: rawLectureId }
+        : { view: 'notes', topicId: rawTopicId as TopicId };
+    }
+    return { view: 'notes' };
   }
 
   if (head === 'practice') {
@@ -88,6 +100,14 @@ export function buildRoutePath(route: AppRoute): string {
         return `/classroom/${encodeURIComponent(route.topicId)}`;
       }
       return '/classroom';
+    case 'notes':
+      if (route.topicId && route.lectureId) {
+        return `/notes/${encodeURIComponent(route.topicId)}/${encodeURIComponent(route.lectureId)}`;
+      }
+      if (route.topicId) {
+        return `/notes/${encodeURIComponent(route.topicId)}`;
+      }
+      return '/notes';
     case 'practice':
       if (route.paperId) {
         return `/practice/paper/${encodeURIComponent(route.paperId)}`;
