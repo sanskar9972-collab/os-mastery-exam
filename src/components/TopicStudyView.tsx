@@ -51,7 +51,7 @@ import { RichText } from './RichText';
 
 type BelowTab = 'notes' | 'quiz' | 'questions' | 'lab';
 type PlaylistMode = 'module' | 'sequential';
-type PlaylistFilter = 'all' | 'ezcse' | 'practice';
+type PlaylistFilter = 'all' | 'core' | 'practice';
 type RightPanelMode = 'playlist' | 'quiz';
 
 interface TopicStudyViewProps {
@@ -135,8 +135,8 @@ const LAB_DESCRIPTIONS: Record<
   },
 };
 
-function isEzcseLecture(lec: YouTubeLecture): boolean {
-  return lec.sourceTrack === 'ezcse-course' || typeof lec.courseLecNumber === 'number';
+function isCoreLecture(lec: YouTubeLecture): boolean {
+  return lec.sourceTrack === 'core-lectures' || typeof lec.courseLecNumber === 'number';
 }
 
 function isPracticeLecture(lec: YouTubeLecture): boolean {
@@ -178,7 +178,7 @@ function getLevelBadgeStyle(lec: YouTubeLecture): {
       return {
         classes:
           'bg-[#ECFDF5] text-[#047857] border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
-        label: lec.sourceTrack === 'ezcse-course' ? 'EZCSE Course' : lec.level,
+        label: lec.sourceTrack === 'core-lectures' ? 'Lecture' : lec.level,
         isProblem: false,
       };
   }
@@ -529,15 +529,6 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
     (watchedSequentialCount / Math.max(1, allSequentialLectures.length)) * 100
   );
 
-  const moduleEzcseCount = useMemo(
-    () => module.lectures.filter(isEzcseLecture).length,
-    [module.lectures]
-  );
-  const modulePracticeCount = useMemo(
-    () => module.lectures.filter(isPracticeLecture).length,
-    [module.lectures]
-  );
-
   // Current position inside sequential Lec 1-111 sequence
   const currentSeqIdx = useMemo(() => {
     if (!activeLecture) return -1;
@@ -555,7 +546,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
     return module.lectures
       .map((lec, originalIndex) => ({ lec, originalIndex }))
       .filter(({ lec }) => {
-        if (playlistFilter === 'ezcse' && !isEzcseLecture(lec)) return false;
+        if (playlistFilter === 'core' && !isCoreLecture(lec)) return false;
         if (playlistFilter === 'practice' && !isPracticeLecture(lec)) return false;
         return matchesSearch(lec, playlistSearch, module.moduleNumber, module.shortTitle);
       });
@@ -785,13 +776,13 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Compact Classroom Top Breadcrumb & Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
           {onBackHome && (
             <>
               <button
                 onClick={onBackHome}
-                className="inline-flex items-center gap-1 font-bold text-[#64748B] dark:text-slate-400 hover:text-[#08BD80] transition shrink-0"
+                className="inline-flex items-center gap-1 font-bold text-[#64748B] dark:text-slate-300 hover:text-[#08BD80] transition-colors duration-150 shrink-0"
               >
                 <Home className="h-3.5 w-3.5" />
                 Batch Home
@@ -811,20 +802,20 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           {/* Subtle Keyboard Shortcuts Hint Pill */}
           {activeLecture && (
             <span
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800/80 px-2.5 py-1 text-[10px] font-semibold text-[#64748B] dark:text-slate-400"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/75 px-2.5 py-1 text-[10px] font-semibold text-[#64748B] dark:text-slate-300"
               title="Keyboard shortcuts (when not typing)"
             >
               <Keyboard className="h-3 w-3 text-[#08BD80]" />
               <span>
-                <kbd className="font-mono font-bold text-[#1E293B] dark:text-slate-200">P</kbd> Prev
+                <kbd className="font-mono font-bold text-[#1E293B] dark:text-slate-100">P</kbd> Prev
               </span>
               <span className="text-slate-300 dark:text-slate-600">·</span>
               <span>
-                <kbd className="font-mono font-bold text-[#1E293B] dark:text-slate-200">N</kbd> Next
+                <kbd className="font-mono font-bold text-[#1E293B] dark:text-slate-100">N</kbd> Next
               </span>
               <span className="text-slate-300 dark:text-slate-600">·</span>
               <span>
-                <kbd className="font-mono font-bold text-[#1E293B] dark:text-slate-200">M</kbd> Done
+                <kbd className="font-mono font-bold text-[#1E293B] dark:text-slate-100">M</kbd> Done
               </span>
             </span>
           )}
@@ -833,12 +824,12 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           {activeLecture && (
             <button
               onClick={() => setCinemaMode((c) => !c)}
-              className={`hidden xl:inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-bold transition ${
+              className={`hidden xl:inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-bold transition-colors duration-150 ${
                 cinemaMode
                   ? 'border-[#08BD80] bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[#3C4852] dark:text-slate-200 hover:border-[#08BD80]'
+                  : 'border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/80 text-[#3C4852] dark:text-slate-200 hover:border-[#08BD80]/55'
               }`}
-              title={cinemaMode ? 'Restore 2-column Unacademy Split View' : 'Expand Video Player to Focus View'}
+              title={cinemaMode ? 'Restore 2-column Split View' : 'Expand Video Player to Focus View'}
             >
               {cinemaMode ? (
                 <>
@@ -873,7 +864,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           {activeLecture ? (
             <>
               {/* Video Theatre Card — viewport-height capped so full video + controls fit cleanly on every laptop */}
-              <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-md">
+              <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-slate-950 shadow-md dark:shadow-[0_10px_28px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-slate-900/5 dark:ring-white/[0.04]">
                 {/* Compact 16:9 Player bounded to fit cleanly above the fold */}
                 <div
                   className={`relative w-full bg-slate-950 flex items-center justify-center ${
@@ -954,14 +945,14 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
               {/* Active Lesson Details & Action Bar */}
               {activeBadge && (
-                <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-4">
+                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
                     {typeof activeLecture.courseLecNumber === 'number' && (
                       <span className="rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/30 px-2.5 py-1 font-mono text-xs font-extrabold text-[#047857] dark:text-emerald-300">
                         Lec {String(activeLecture.courseLecNumber).padStart(3, '0')}
                       </span>
                     )}
-                    <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 font-mono text-xs font-bold text-[#3C4852] dark:text-slate-200">
+                    <span className="rounded-lg bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1 font-mono text-xs font-bold text-[#3C4852] dark:text-slate-200">
                       M{String(module.moduleNumber).padStart(2, '0')} · {safeLectureIdx + 1}/{totalLecturesInMod}
                     </span>
                     <span
@@ -970,11 +961,11 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       {activeBadge.isProblem && <Calculator className="h-3 w-3" />}
                       {activeBadge.label}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] dark:text-slate-300">
                       <UserCheck className="h-3.5 w-3.5 text-[#08BD80]" />
-                      <strong className="text-[#1E293B] dark:text-slate-200">{activeLecture.channel}</strong>
+                      <strong className="text-[#1E293B] dark:text-slate-100">{activeLecture.channel}</strong>
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#64748B] dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#64748B] dark:text-slate-300">
                       <Clock className="h-3 w-3" />
                       {activeLecture.duration}
                     </span>
@@ -989,12 +980,12 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                     </p>
                   </div>
 
-                  {/* Covered Subtopics + Key Takeaways */}
-                  <div className="grid gap-4 md:grid-cols-2 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-[#F7F9FB] dark:bg-slate-950/60 p-4">
+                  {/* Covered Topics + Key Takeaways */}
+                  <div className="grid gap-4 md:grid-cols-2 rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-[#F7F9FB] dark:bg-slate-950/65 p-4">
                     {activeLecture.coveredSubtopics && activeLecture.coveredSubtopics.length > 0 && (
                       <div>
                         <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#047857] dark:text-emerald-400">
-                          Syllabus Subtopics Covered
+                          Topics Covered
                         </div>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {activeLecture.coveredSubtopics.map((st) => (
@@ -1023,7 +1014,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                         {activeLecture.keyTakeaways.map((tk, tIdx) => (
                           <li
                             key={tIdx}
-                            className="flex items-start gap-2 text-xs leading-relaxed text-[#3C4852] dark:text-slate-300"
+                            className="flex items-start gap-2 text-xs leading-relaxed text-[#3C4852] dark:text-slate-200"
                           >
                             <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#08BD80]" />
                             <RichText text={tk} inline />
@@ -1034,11 +1025,11 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   </div>
 
                   {/* Classroom Action Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 dark:border-slate-800/80 pt-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={handleMarkLessonCompleted}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-150 ${
                           isActiveWatched
                             ? 'border border-[#08BD80] bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300'
                             : 'bg-[#08BD80] text-white shadow-sm shadow-[#08BD80]/25 hover:bg-[#06A46F]'
@@ -1050,12 +1041,12 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
                       <button
                         onClick={openRightQuizPanel}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-all duration-150 ${
                           rightPanelMode === 'quiz'
                             ? 'border-[#08BD80] bg-[#ECFDF5] dark:bg-emerald-500/20 text-[#047857] dark:text-emerald-300 ring-1 ring-[#08BD80]/30'
                             : activeLectureQuizPassed
-                              ? 'border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5]/70 dark:bg-emerald-500/10 text-[#047857] dark:text-emerald-300 hover:border-[#08BD80]'
-                              : 'border-emerald-200/90 dark:border-emerald-500/30 bg-white dark:bg-slate-800 text-[#047857] dark:text-emerald-300 hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15'
+                              ? 'border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5]/70 dark:bg-emerald-500/10 text-[#047857] dark:text-emerald-300 hover:border-[#08BD80]/55'
+                              : 'border-emerald-200/90 dark:border-emerald-500/30 bg-white dark:bg-slate-800/90 text-[#047857] dark:text-emerald-300 hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15 hover:border-[#08BD80]/55'
                         }`}
                       >
                         <Zap className="h-3.5 w-3.5 text-[#08BD80]" />
@@ -1067,7 +1058,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       <button
                         onClick={handlePrevLesson}
                         disabled={!canGoPrev}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition hover:border-[#08BD80] disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/80 px-3 py-2.5 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition-colors duration-150 hover:border-[#08BD80]/55 disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
                         {prevLabel}
@@ -1076,7 +1067,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       <button
                         onClick={handleNextLesson}
                         disabled={!canGoNext}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition hover:border-[#08BD80] disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/80 px-3 py-2.5 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition-colors duration-150 hover:border-[#08BD80]/55 disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {nextLabel}
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -1088,7 +1079,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                         href={activeLecture.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#3C4852] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 px-3 py-2 text-xs font-semibold text-[#3C4852] dark:text-slate-200 transition-colors duration-150 hover:border-[#08BD80]/55 hover:bg-slate-50 dark:hover:bg-slate-800"
                       >
                         YouTube
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -1099,8 +1090,8 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                           href={activeLecture.playlistUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title={activeLecture.playlistTitle ?? 'Full Syllabus Playlist'}
-                          className="inline-flex items-center gap-1 rounded-xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/15 px-3 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/25"
+                          title={activeLecture.playlistTitle ?? 'Full Course Playlist'}
+                          className="inline-flex items-center gap-1 rounded-xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/15 px-3 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 transition-colors duration-150 hover:bg-sky-100 dark:hover:bg-sky-500/25"
                         >
                           Playlist
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -1113,7 +1104,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                             `I have a doubt in Module ${module.moduleNumber} (${module.title}) while watching "${activeLecture.title}" (${activeLecture.channel}). Give me a crisp intuition, key formulas, and exam traps to watch out for.`
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
                       >
                         <MessageCircleQuestion className="h-3.5 w-3.5 text-[#08BD80]" />
                         Ask Doubt
@@ -1124,8 +1115,8 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
               )}
             </>
           ) : (
-            /* Graceful High-Utility Empty-Video State (Modules 10-12: Specialized EXAM Self-Study & Hands-On Track) */
-            <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
+            /* Graceful High-Utility Empty-Video State (Modules 10-12: Specialized Self-Study & Hands-On Track) */
+            <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-[0_2px_12px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-[#08BD80]/10 blur-3xl" />
 
@@ -1133,9 +1124,9 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 dark:border-violet-500/35 bg-violet-50 dark:bg-violet-500/15 px-3 py-1 text-[11px] font-extrabold tracking-wide text-violet-700 dark:text-violet-300">
                     <Terminal className="h-3.5 w-3.5" />
-                    SPECIALIZED EXAM SELF-STUDY &amp; HANDS-ON TRACK
+                    SPECIALIZED SELF-STUDY &amp; HANDS-ON TRACK
                   </span>
-                  <span className="rounded-full border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800 px-3 py-1 text-[11px] font-bold text-[#64748B] dark:text-slate-300">
+                  <span className="rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800 px-3 py-1 text-[11px] font-bold text-[#64748B] dark:text-slate-300">
                     Module {String(module.moduleNumber).padStart(2, '0')} • {module.sections.length} Deep-Dive Notes
                   </span>
                 </div>
@@ -1145,14 +1136,14 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                     {module.title}
                   </h1>
                   <p className="mt-2 text-sm leading-relaxed text-[#64748B] dark:text-slate-300 max-w-2xl">
-                    The EZCSE sequential video course (<strong className="text-[#1E293B] dark:text-white">Lec 1–{maxCourseLec}</strong>) concludes at Storage &amp; File Systems (<strong className="text-[#1E293B] dark:text-white">M08</strong>). Master this specialized EXAM unit directly through our annotated kernel code, structured syllabus notes, concept quiz, and Practice Set 4.
+                    The core sequential lectures (<strong className="text-[#1E293B] dark:text-white">Lec 1–{maxCourseLec}</strong>) conclude at Storage &amp; File Systems (<strong className="text-[#1E293B] dark:text-white">M08</strong>). Master this specialized unit directly through our annotated kernel code, structured content notes, concept quiz, and Practice Set 4.
                   </p>
                 </div>
 
                 <div className="grid gap-2.5 sm:grid-cols-2 pt-1">
                   <button
                     onClick={() => scrollToBelowTab('notes')}
-                    className="flex items-center gap-3 rounded-2xl bg-[#08BD80] px-4 py-3.5 text-left text-white shadow-sm shadow-[#08BD80]/25 transition hover:bg-[#06A46F]"
+                    className="flex items-center gap-3 rounded-2xl bg-[#08BD80] px-4 py-3.5 text-left text-white shadow-sm shadow-[#08BD80]/25 transition-all duration-150 hover:bg-[#06A46F]"
                   >
                     <BookOpen className="h-5 w-5 shrink-0" />
                     <div className="min-w-0">
@@ -1165,7 +1156,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
                   <button
                     onClick={() => scrollToBelowTab('quiz')}
-                    className="flex items-center gap-3 rounded-2xl border border-sky-200 dark:border-sky-500/30 bg-sky-50/80 dark:bg-sky-500/10 px-4 py-3.5 text-left text-sky-900 dark:text-sky-200 transition hover:border-sky-400"
+                    className="flex items-center gap-3 rounded-2xl border border-sky-200/80 dark:border-sky-500/30 bg-sky-50/80 dark:bg-sky-500/10 px-4 py-3.5 text-left text-sky-900 dark:text-sky-200 transition-all duration-150 hover:border-sky-400"
                   >
                     <Brain className="h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400" />
                     <div className="min-w-0">
@@ -1181,7 +1172,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   {onNavigatePractice && (
                     <button
                       onClick={onNavigatePractice}
-                      className="flex items-center gap-3 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 px-4 py-3.5 text-left text-amber-950 dark:text-amber-200 transition hover:border-amber-400"
+                      className="flex items-center gap-3 rounded-2xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 px-4 py-3.5 text-left text-amber-950 dark:text-amber-200 transition-all duration-150 hover:border-amber-400"
                     >
                       <FileText className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
                       <div className="min-w-0">
@@ -1201,7 +1192,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                         setPlaylistMode('sequential');
                         setPlaylistFilter('all');
                       }}
-                      className="flex items-center gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5]/80 dark:bg-emerald-500/10 px-4 py-3.5 text-left text-[#047857] dark:text-emerald-200 transition hover:border-[#08BD80]"
+                      className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5]/80 dark:bg-emerald-500/10 px-4 py-3.5 text-left text-[#047857] dark:text-emerald-200 transition-all duration-150 hover:border-[#08BD80]/55"
                     >
                       <ListOrdered className="h-5 w-5 shrink-0 text-[#08BD80]" />
                       <div className="min-w-0">
@@ -1209,7 +1200,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                           Switch to Sequential Lec 1–{maxCourseLec}
                         </div>
                         <div className="text-[11px] text-[#047857]/80 dark:text-emerald-300/80">
-                          Browse all {allSequentialLectures.length} EZCSE course lectures
+                          Browse all {allSequentialLectures.length} core lectures
                         </div>
                       </div>
                     </button>
@@ -1219,9 +1210,9 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
             </div>
           )}
 
-          {/* Below-Player Unacademy Underline Tabs (Guaranteed Single Row at 1280px) */}
+          {/* Below-Player Underline Tabs (Guaranteed Single Row at 1280px) */}
           <div ref={tabsSectionRef} className="space-y-5">
-            <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-t-2xl px-2.5 pt-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 px-2.5 pt-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               {[
                 {
                   id: 'notes' as const,
@@ -1258,10 +1249,10 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   <button
                     key={tab.id}
                     onClick={() => setBelowTab(tab.id)}
-                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-xs font-bold transition whitespace-nowrap ${
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-t-xl px-3 py-2.5 text-xs font-bold transition-colors duration-150 whitespace-nowrap ${
                       active
                         ? 'text-[#047857] dark:text-[#08BD80]'
-                        : 'text-[#64748B] dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200'
+                        : 'text-[#64748B] dark:text-slate-400 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 hover:text-[#1E293B] dark:hover:text-slate-100'
                     }`}
                   >
                     <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#08BD80]' : ''}`} />
@@ -1293,14 +1284,14 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 {lecNote && activeLecture && (
                   <div className="space-y-5">
                     {/* Lecture Summary + Visual Diagram Hero Card */}
-                    <article className="rounded-2xl border border-emerald-200/90 dark:border-emerald-500/30 bg-white dark:bg-slate-900 p-6 shadow-[0_2px_10px_rgba(8,189,128,0.06)] space-y-5">
+                    <article className="rounded-2xl border border-emerald-200/80 dark:border-emerald-500/35 bg-white dark:bg-slate-900/90 p-6 shadow-[0_2px_10px_rgba(8,189,128,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] space-y-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#08BD80] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-white">
                               LEC {String(lecNote.lecNumber).padStart(2, '0')} VISUAL NOTES
                             </span>
-                            <span className="rounded-full border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-[#64748B] dark:text-slate-300">
+                            <span className="rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/80 px-2.5 py-0.5 text-[11px] font-bold text-[#64748B] dark:text-slate-300">
                               {activeLecture.channel} · {activeLecture.duration}
                             </span>
                           </div>
@@ -1316,14 +1307,14 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                               `Explain Lecture ${lecNote.lecNumber} (${lecNote.headline}) step-by-step with an example and common exam traps.`
                             )
                           }
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3.5 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3.5 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
                         >
                           <Sparkles className="h-3.5 w-3.5 text-[#08BD80]" />
                           Explain Deeper with Tutor
                         </button>
                       </div>
 
-                      <div className="text-sm sm:text-[15px] leading-relaxed text-[#3C4852] dark:text-slate-300">
+                      <div className="text-sm sm:text-[15px] leading-relaxed text-[#3C4852] dark:text-slate-200">
                         <RichText text={lecNote.summary} />
                       </div>
 
@@ -1344,7 +1335,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                           {lecNote.keyConcepts.map((kc, kIdx) => (
                             <div
                               key={kIdx}
-                              className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/60 p-4 space-y-1.5"
+                              className="rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-slate-950/65 p-4 space-y-1.5 transition-colors duration-150 hover:border-[#08BD80]/45"
                             >
                               <div className="flex items-center gap-2">
                                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#08BD80]/15 font-mono text-[10px] font-extrabold text-[#047857] dark:text-emerald-300">
@@ -1375,7 +1366,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       )}
 
                       {/* Exam Takeaway Callout */}
-                      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-950 dark:text-amber-200">
+                      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-950 dark:text-amber-100">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                         <div>
                           <span className="font-bold">Exam Takeaway: </span>
@@ -1384,7 +1375,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       </div>
 
                       {/* Quick Action Strip: Check Understanding */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 dark:border-slate-800/80 pt-4">
                         <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
                           Finished reviewing Lecture {String(lecNote.lecNumber).padStart(2, '0')} notes?
                         </span>
@@ -1395,7 +1386,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                               if (cinemaMode) setCinemaMode(false);
                               setRightPanelMode('quiz');
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#08BD80] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition hover:bg-[#06A46F]"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#08BD80] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition-colors duration-150 hover:bg-[#06A46F]"
                           >
                             <Zap className="h-3.5 w-3.5 fill-current" />
                             Take Lecture {String(lecNote.lecNumber).padStart(2, '0')} Quick Check (3 Qs)
@@ -1405,7 +1396,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                     </article>
 
                     {/* Optional Collapsible Full Module Deep-Dive Reference Toggle */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-900/70 px-5 py-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-slate-900/90 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] px-5 py-3.5">
                       <div>
                         <div className="text-xs font-extrabold text-[#1E293B] dark:text-white">
                           Full Module {String(module.moduleNumber).padStart(2, '0')} Deep-Dive Reference Sheet
@@ -1417,7 +1408,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowFullModuleNotes((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition hover:border-[#08BD80]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition-colors duration-150 hover:border-[#08BD80]/55"
                       >
                         {showFullModuleNotes ? (
                           <>
@@ -1437,10 +1428,10 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
                 {showModuleSections && (
                 <>
-                <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-                      EXAM Module {String(module.moduleNumber).padStart(2, '0')} Syllabus Coverage
+                      Module {String(module.moduleNumber).padStart(2, '0')} Content
                     </div>
                     <button
                       onClick={() =>
@@ -1448,7 +1439,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                           `Give me a crisp high-yield cheat sheet for "${module.title}" covering key formulas, exam traps, and top interview takeaways.`
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-[#047857] dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-[#08BD80]" />
                       Generate Quick Cheat Sheet
@@ -1461,7 +1452,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                     {module.syllabusCoverage.map((item) => (
                       <span
                         key={item}
-                        className="rounded-md border border-slate-200 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/60 px-2.5 py-1 text-[11px] font-semibold text-[#3C4852] dark:text-slate-300"
+                        className="rounded-md border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/70 px-2.5 py-1 text-[11px] font-semibold text-[#3C4852] dark:text-slate-200"
                       >
                         {item}
                       </span>
@@ -1472,7 +1463,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 {module.sections.map((section, idx) => (
                   <section
                     key={`${module.id}-sec-${idx}`}
-                    className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                    className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#1E293B] dark:text-white">
@@ -1601,7 +1592,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 ))}
 
                 {/* Prescribed Textbooks & Quiz CTA */}
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <div>
                     <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
                       EXAM Prescribed Textbook References
@@ -1699,8 +1690,8 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 transition ${
                       moduleQuizAutoLoaded || isModuleCompleted
-                        ? 'border-[#08BD80]/50 bg-white dark:bg-slate-900 ring-1 ring-[#08BD80]/20 shadow-[0_2px_12px_rgba(8,189,128,0.08)]'
-                        : 'border-slate-200/90 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-900/80'
+                        ? 'border-[#08BD80]/50 bg-white dark:bg-slate-900/90 ring-1 ring-[#08BD80]/20 shadow-[0_2px_12px_rgba(8,189,128,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]'
+                        : 'border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-slate-900/90 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1779,7 +1770,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                     return (
                       <div
                         key={eq.id}
-                        className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                        className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors duration-150 hover:border-[#08BD80]/55"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
@@ -1846,7 +1837,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                     return (
                       <div
                         key={iq.id}
-                        className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                        className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors duration-150 hover:border-[#08BD80]/55"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1919,7 +1910,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
             {/* TAB 4: INTERACTIVE LAB CTA CARD */}
             {belowTab === 'lab' && module.relatedLabId && (
-              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-3 max-w-2xl">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 dark:border-violet-500/30 bg-violet-50 dark:bg-violet-500/15 px-3 py-1 text-xs font-extrabold text-violet-700 dark:text-violet-300">
@@ -1963,16 +1954,16 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           ref={rightSidebarRef}
           className={`${
             cinemaMode ? 'max-h-[75vh]' : 'lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-9.25rem)] max-h-[82vh]'
-          } flex flex-col scroll-mt-16 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_2px_10px_rgba(15,23,42,0.04)] overflow-hidden`}
+          } flex flex-col scroll-mt-16 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden`}
         >
           {/* Top-Level Right Panel Switcher: Playlist | Lecture Quiz (3 Qs) */}
           {activeLecture && (
-            <div className="shrink-0 border-b border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
+            <div className="shrink-0 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900/90 px-3 py-2">
               <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1">
                 <button
                   type="button"
                   onClick={() => setRightPanelMode('playlist')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-all duration-150 ${
                     rightPanelMode === 'playlist'
                       ? 'bg-white dark:bg-slate-900 text-[#1E293B] dark:text-white shadow-xs'
                       : 'text-[#64748B] dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
@@ -1984,7 +1975,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setRightPanelMode('quiz')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-all duration-150 ${
                     rightPanelMode === 'quiz'
                       ? 'bg-[#08BD80] text-white shadow-xs'
                       : 'text-[#047857] dark:text-emerald-300 hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15'
@@ -2027,11 +2018,11 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           ) : (
             <>
           {/* Dual Playlist Mode Switcher: By Module | Lec 1–111 (All) */}
-          <div className="shrink-0 border-b border-slate-200/90 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/60 p-2.5 space-y-2">
+          <div className="shrink-0 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#F7F9FB] dark:bg-slate-950/65 p-2.5 space-y-2">
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 p-1">
               <button
                 onClick={() => setPlaylistMode('module')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-all duration-150 ${
                   playlistMode === 'module'
                     ? 'bg-white dark:bg-slate-900 text-[#047857] dark:text-[#08BD80] shadow-xs'
                     : 'text-[#64748B] dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
@@ -2042,7 +2033,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
               </button>
               <button
                 onClick={() => setPlaylistMode('sequential')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-all duration-150 ${
                   playlistMode === 'sequential'
                     ? 'bg-white dark:bg-slate-900 text-[#047857] dark:text-[#08BD80] shadow-xs'
                     : 'text-[#64748B] dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
@@ -2059,8 +2050,8 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 <select
                   value={module.id}
                   onChange={(e) => onSelectTopic(e.target.value as TopicId)}
-                  aria-label="Select EXAM Module"
-                  className="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-[#1E293B] dark:text-white outline-none focus:border-[#08BD80] cursor-pointer"
+                  aria-label="Select Module"
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-[#1E293B] dark:text-white outline-none transition-colors duration-150 focus:border-[#08BD80] cursor-pointer"
                 >
                   {allModules.map((m) => (
                     <option
@@ -2076,7 +2067,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   onClick={() => prevModule && onSelectTopic(prevModule.id)}
                   disabled={!prevModule}
                   title="Previous Module"
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-slate-600 dark:text-slate-300 hover:border-[#08BD80] disabled:opacity-35"
+                  className="rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-2 text-slate-600 dark:text-slate-300 transition-colors duration-150 hover:border-[#08BD80]/55 disabled:opacity-35"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -2084,7 +2075,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   onClick={() => nextModule && onSelectTopic(nextModule.id)}
                   disabled={!nextModule}
                   title="Next Module"
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-slate-600 dark:text-slate-300 hover:border-[#08BD80] disabled:opacity-35"
+                  className="rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-2 text-slate-600 dark:text-slate-300 transition-colors duration-150 hover:border-[#08BD80]/55 disabled:opacity-35"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -2093,13 +2084,13 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           </div>
 
           {/* Progress, Search Box & 3 Filter Pills */}
-          <div className="border-b border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
+          <div className="border-b border-slate-200/80 dark:border-slate-800/80 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <ListVideo className="h-4 w-4 text-[#08BD80] shrink-0" />
                 <h2 className="font-display text-xs font-extrabold text-[#1E293B] dark:text-white truncate">
                   {playlistMode === 'sequential'
-                    ? `EZCSE Sequential (Lec 1–${maxCourseLec})`
+                    ? `All Lectures (Lec 1–${maxCourseLec})`
                     : `Module ${String(module.moduleNumber).padStart(2, '0')} Playlist`}
                 </h2>
               </div>
@@ -2127,7 +2118,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 value={playlistSearch}
                 onChange={(e) => setPlaylistSearch(e.target.value)}
                 placeholder="Filter lectures by # or topic..."
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-950/80 py-1.5 pl-8 pr-7 text-xs text-[#1E293B] dark:text-white placeholder:text-slate-400 outline-none focus:border-[#08BD80] focus:bg-white dark:focus:bg-slate-900 transition"
+                className="w-full rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-950/80 py-1.5 pl-8 pr-7 text-xs text-[#1E293B] dark:text-white placeholder:text-slate-400 outline-none focus:border-[#08BD80] focus:bg-white dark:focus:bg-slate-900 transition-colors duration-150"
               />
               {playlistSearch && (
                 <button
@@ -2145,7 +2136,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 onClick={() => setPlaylistFilter('all')}
-                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap ${
+                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors duration-150 whitespace-nowrap ${
                   playlistFilter === 'all'
                     ? 'bg-[#08BD80] text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-[#64748B] dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'
@@ -2154,19 +2145,19 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 All
               </button>
               <button
-                onClick={() => setPlaylistFilter('ezcse')}
-                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap ${
-                  playlistFilter === 'ezcse'
+                onClick={() => setPlaylistFilter('core')}
+                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors duration-150 whitespace-nowrap ${
+                  playlistFilter === 'core'
                     ? 'bg-[#047857] text-white shadow-xs'
                     : 'border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5]/70 dark:bg-emerald-500/10 text-[#047857] dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-500/20'
                 }`}
-                title="EZCSE Course Lectures (Lec 1–111)"
+                title={`Core Course Lectures (Lec 1–${maxCourseLec})`}
               >
                 Course (Lec 1–{maxCourseLec})
               </button>
               <button
                 onClick={() => setPlaylistFilter('practice')}
-                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap ${
+                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors duration-150 whitespace-nowrap ${
                   playlistFilter === 'practice'
                     ? 'bg-amber-500 text-white shadow-xs'
                     : 'border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-100/80 dark:hover:bg-amber-500/20'
@@ -2188,7 +2179,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 <div className="p-6 text-center text-xs text-[#64748B] dark:text-slate-400 space-y-2">
                   <p>
                     {allSequentialLectures.length === 0 && playlistFilter !== 'practice'
-                      ? 'Sequential EZCSE lecture numbers are not loaded yet. Use "By Module" to browse lessons.'
+                      ? 'Sequential lecture numbers are not loaded yet. Use "By Module" to browse lessons.'
                       : 'No lectures matched your search or filter.'}
                   </p>
                   {playlistSearch && (
@@ -2217,10 +2208,10 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       key={`${entry.topicId}-${entry.lecture.id}`}
                       data-active-lecture={isSelected ? 'true' : undefined}
                       onClick={() => handleSelectGlobalLecture(entry)}
-                      className={`group flex w-full items-start gap-2.5 p-3 text-left transition ${
+                      className={`group flex w-full items-start gap-2.5 p-3 text-left transition-colors duration-150 ${
                         isSelected
                           ? 'bg-[#ECFDF5] dark:bg-emerald-500/12 border-l-4 border-l-[#08BD80]'
-                          : 'border-l-4 border-l-transparent hover:bg-[#F7F9FB] dark:hover:bg-slate-800/60'
+                          : 'border-l-4 border-l-transparent hover:border-l-[#08BD80]/45 hover:bg-[#F7F9FB] dark:hover:bg-slate-800/60'
                       }`}
                     >
                       {/* Lec 001..111 or Watched Check Badge */}
@@ -2295,7 +2286,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   Self-Study &amp; Kernel Code Module
                 </div>
                 <p className="text-[11px] leading-relaxed text-[#64748B] dark:text-slate-400">
-                  EZCSE video lectures (Lec 1–{maxCourseLec}) end at M08. Use the Notes, Quiz &amp; Practice Set 4 for this module, or switch to the full sequential playlist.
+                  Core video lectures (Lec 1–{maxCourseLec}) conclude at M08. Use the Notes, Quiz &amp; Practice Set 4 for this module, or switch to the full sequential playlist.
                 </p>
                 {allSequentialLectures.length > 0 && (
                   <button
@@ -2336,10 +2327,10 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                     key={lec.id}
                     data-active-lecture={isSelected ? 'true' : undefined}
                     onClick={() => handleSelectModuleLecture(originalIndex)}
-                    className={`group flex w-full items-start gap-2.5 p-3 text-left transition ${
+                    className={`group flex w-full items-start gap-2.5 p-3 text-left transition-colors duration-150 ${
                       isSelected
                         ? 'bg-[#ECFDF5] dark:bg-emerald-500/12 border-l-4 border-l-[#08BD80]'
-                        : 'border-l-4 border-l-transparent hover:bg-[#F7F9FB] dark:hover:bg-slate-800/60'
+                        : 'border-l-4 border-l-transparent hover:border-l-[#08BD80]/45 hover:bg-[#F7F9FB] dark:hover:bg-slate-800/60'
                     }`}
                   >
                     <div
@@ -2408,10 +2399,10 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           </div>
 
           {/* Playlist Footer Quick Quiz CTA */}
-          <div className="shrink-0 border-t border-slate-200/90 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/60 p-3.5">
+          <div className="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 bg-[#F7F9FB] dark:bg-slate-950/65 p-3.5">
             <button
               onClick={handleJumpToModuleQuiz}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-4 py-2.5 text-xs font-extrabold text-[#047857] dark:text-emerald-300 transition hover:bg-[#08BD80] hover:text-white dark:hover:bg-[#08BD80] dark:hover:text-white"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-4 py-2.5 text-xs font-extrabold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-[#08BD80] hover:text-white dark:hover:bg-[#08BD80] dark:hover:text-white"
             >
               <Brain className="h-4 w-4" />
               Attempt Module {String(module.moduleNumber).padStart(2, '0')} Quiz ({module.quiz.length} Qs)

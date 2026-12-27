@@ -894,7 +894,7 @@ function tryLookupLecture(
     ];
 
     if (lec.coveredSubtopics && lec.coveredSubtopics.length > 0) {
-      lines.push(`**Syllabus Subtopics Covered:** ${lec.coveredSubtopics.join(' · ')}`, '');
+      lines.push(`**Topics Covered:** ${lec.coveredSubtopics.join(' · ')}`, '');
     }
 
     if (lec.keyTakeaways.length > 0) {
@@ -1098,7 +1098,7 @@ export function generateBuiltInAgentReply(
     return {
       content: [
         '## OS Tutor — Ready to Help with EXAM!',
-        `I didn’t find a direct syllabus match for **"${trimmed}"**, so here are the quickest ways to get an exact worked answer:`,
+        `I didn’t find a direct topic match for **"${trimmed}"**, so here are the quickest ways to get an exact worked answer:`,
         '',
         '- **Live Numerical Solvers:** Paste a TLB EAT problem, a Page Replacement reference string (e.g. `7 0 1 2 0 3 0 4 with 3 frames`), a `fork()` count puzzle, or a `32-bit 4KB` paging size question.',
         '- **Deep OS Concepts:** Ask about *SRTF vs RR*, *Banker’s Algorithm*, *Belady’s Anomaly*, *Spinlock vs Mutex in ISR*, *Lamport vs Vector Clocks*, *Bully vs Ring*, *Linux `file_operations`*, or *Android Binder IPC*.',
@@ -1296,7 +1296,7 @@ export async function generateGeminiAgentReply(
         ? `, activeQuestion="${context.activeQuestionPrompt}"`
         : ''
     }.`,
-    'Course knowledge grounding summary (includes EZCSE Lecture 1–111 titles & syllabus modules):',
+    'Course knowledge grounding summary (includes Course Lecture 1–111 titles & syllabus modules):',
     knowledgeSummary.slice(0, 12000),
   ].join('\n');
 

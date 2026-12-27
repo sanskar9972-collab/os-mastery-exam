@@ -46,12 +46,16 @@ type MainView = 'dashboard' | 'topic' | 'vault' | 'practice' | 'labs' | 'agent';
 const THEME_STORAGE_KEY = 'osexam_theme_v3';
 const LAST_LECTURE_STORAGE_KEY = 'osexam_last_lecture';
 const DEFAULT_TOPIC_ID: TopicId = 'os-overview-interrupts';
-const DEFAULT_LECTURE_ID = 'ezcse-lec-1';
+const DEFAULT_LECTURE_ID = 'lec-1';
 
 const ALL_MODULES: OsTopicModule[] = [...MODULES_PART_1, ...MODULES_PART_2].sort(
   (a, b) => a.moduleNumber - b.moduleNumber
 );
 const VALID_TOPIC_IDS: TopicId[] = ALL_MODULES.map((m) => m.id);
+
+function normalizeLecId(id: string): string {
+  return id.replace(/^[a-z]+-lec-(\d+)$/i, 'lec-$1');
+}
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -75,18 +79,23 @@ function getDefaultLectureTarget(): { topicId: TopicId; lectureId: string } {
 function resolveValidLastLecture(
   candidate: { topicId: TopicId; lectureId: string } | null
 ): { topicId: TopicId; lectureId: string } | null {
-  if (!candidate) return null;
+  if (!candidate || typeof candidate.lectureId !== 'string') return null;
   const mod = ALL_MODULES.find((m) => m.id === candidate.topicId);
   if (!mod) return null;
-  const lec = mod.lectures.find((l) => l.id === candidate.lectureId);
+  const normalizedId = normalizeLecId(candidate.lectureId);
+  const lec = mod.lectures.find((l) => l.id === normalizedId);
   if (!lec) return null;
   return { topicId: mod.id, lectureId: lec.id };
 }
 
-function resolveLectureForTopic(topicId: TopicId, lectureId?: string): { topicId: TopicId; lectureId: string } {
+function resolveLectureForTopic(
+  topicId: TopicId,
+  lectureId?: string
+): { topicId: TopicId; lectureId: string } {
   const mod = ALL_MODULES.find((m) => m.id === topicId) ?? ALL_MODULES[0];
-  if (lectureId && mod.lectures.some((l) => l.id === lectureId)) {
-    return { topicId: mod.id, lectureId };
+  const normalizedLectureId = lectureId ? normalizeLecId(lectureId) : undefined;
+  if (normalizedLectureId && mod.lectures.some((l) => l.id === normalizedLectureId)) {
+    return { topicId: mod.id, lectureId: normalizedLectureId };
   }
   return {
     topicId: mod.id,
@@ -136,8 +145,11 @@ export default function App() {
     const resumeTarget = savedLast ?? getDefaultLectureTarget();
 
     if (parsed.view === 'topic') {
+      const normalizedParsedLectureId = parsed.lectureId
+        ? normalizeLecId(parsed.lectureId)
+        : undefined;
       const target = parsed.topicId
-        ? resolveLectureForTopic(parsed.topicId, parsed.lectureId)
+        ? resolveLectureForTopic(parsed.topicId, normalizedParsedLectureId)
         : resumeTarget;
       return {
         view: 'topic' as MainView,
@@ -215,16 +227,36 @@ export default function App() {
   lastLectureRef.current = lastLecture;
   const isPopstateSyncRef = useRef<boolean>(false);
 
-  // Persistent student progress
-  const [watchedLectureIds, setWatchedLectureIds] = useState<string[]>(() =>
-    loadJson('osexam_watched_lectures', [])
-  );
+  // Persistent student progress (auto-migrates legacy prefixed lecture IDs to 'lec-N')
+  const [watchedLectureIds, setWatchedLectureIds] = useState<string[]>(() => {
+    const raw = loadJson<unknown>('osexam_watched_lectures', []);
+    if (!Array.isArray(raw)) return [];
+    return Array.from(
+      new Set(raw.filter((id): id is string => typeof id === 'string').map(normalizeLecId))
+    );
+  });
   const [quizScores, setQuizScores] = useState<Partial<Record<TopicId, number>>>(() =>
     loadJson('osexam_quiz_scores', {})
   );
   const [lectureQuizScores, setLectureQuizScores] = useState<
     Record<string, { correct: number; total: number }>
-  >(() => loadJson('osexam_lecture_quiz_scores', {}));
+  >(() => {
+    const raw = loadJson<Record<string, { correct: number; total: number }>>(
+      'osexam_lecture_quiz_scores',
+      {}
+    );
+    if (!raw || typeof raw !== 'object') return {};
+    const migrated: Record<string, { correct: number; total: number }> = {};
+    for (const [key, val] of Object.entries(raw)) {
+      if (!val || typeof val.correct !== 'number' || typeof val.total !== 'number') continue;
+      const normKey = normalizeLecId(key);
+      const existing = migrated[normKey];
+      if (!existing || val.correct > existing.correct) {
+        migrated[normKey] = val;
+      }
+    }
+    return migrated;
+  });
   const [solvedQuestionIds, setSolvedQuestionIds] = useState<string[]>(() =>
     loadJson('osexam_solved_qs', [])
   );
@@ -256,8 +288,11 @@ export default function App() {
       if (route.view === 'topic') {
         const resumeTarget =
           resolveValidLastLecture(lastLectureRef.current) ?? getDefaultLectureTarget();
+        const normalizedRouteLectureId = route.lectureId
+          ? normalizeLecId(route.lectureId)
+          : undefined;
         const target = route.topicId
-          ? resolveLectureForTopic(route.topicId, route.lectureId)
+          ? resolveLectureForTopic(route.topicId, normalizedRouteLectureId)
           : resumeTarget;
         setActiveTopicId(target.topicId);
         setRequestedLectureId(target.lectureId);
@@ -380,17 +415,18 @@ export default function App() {
   };
 
   const handleActiveLectureChange = useCallback((topicId: TopicId, lectureId: string) => {
-    const nextLecture = { topicId, lectureId };
+    const normalizedId = normalizeLecId(lectureId);
+    const nextLecture = { topicId, lectureId: normalizedId };
     try {
       localStorage.setItem(LAST_LECTURE_STORAGE_KEY, JSON.stringify(nextLecture));
     } catch {
       // storage unavailable
     }
     setLastLecture((prev) =>
-      prev && prev.topicId === topicId && prev.lectureId === lectureId ? prev : nextLecture
+      prev && prev.topicId === topicId && prev.lectureId === normalizedId ? prev : nextLecture
     );
     if (activeViewRef.current === 'topic') {
-      pushRoute({ view: 'topic', topicId, lectureId }, isPopstateSyncRef.current);
+      pushRoute({ view: 'topic', topicId, lectureId: normalizedId }, isPopstateSyncRef.current);
     }
   }, []);
 
@@ -478,8 +514,9 @@ export default function App() {
   };
 
   const handleToggleWatchedLecture = (lectureId: string) => {
+    const normalizedId = normalizeLecId(lectureId);
     setWatchedLectureIds((prev) =>
-      prev.includes(lectureId) ? prev.filter((id) => id !== lectureId) : [...prev, lectureId]
+      prev.includes(normalizedId) ? prev.filter((id) => id !== normalizedId) : [...prev, normalizedId]
     );
   };
 
@@ -492,14 +529,15 @@ export default function App() {
 
   const handleSaveLectureQuizResult = useCallback(
     (lectureId: string, correct: number, total: number) => {
+      const normalizedId = normalizeLecId(lectureId);
       setLectureQuizScores((prev) => {
-        const existing = prev[lectureId];
+        const existing = prev[normalizedId];
         if (existing && existing.total === total && existing.correct > correct) {
           return prev;
         }
         return {
           ...prev,
-          [lectureId]: { correct, total },
+          [normalizedId]: { correct, total },
         };
       });
     },
@@ -543,14 +581,14 @@ export default function App() {
           : 'bg-unacademy-light text-[#1E293B]'
       }`}
     >
-      {/* Unacademy-style Crisp Sticky Top Header (fluid fit across 360px -> 2560px) */}
-      <header className="sticky top-0 z-30 h-14 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
+      {/* Crisp Sticky Top Header (fluid fit across 360px -> 2560px) */}
+      <header className="sticky top-0 z-30 h-14 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#0B1120]/90 backdrop-blur-xl shadow-[0_1px_0_rgba(15,23,42,0.03)] dark:shadow-[0_1px_0_rgba(255,255,255,0.04)]">
         <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-5 min-w-0">
           {/* Left: Mobile Trigger + Brand */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded-xl p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
+              className="rounded-xl p-1.5 text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50 lg:hidden"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -558,16 +596,16 @@ export default function App() {
 
             <button
               onClick={() => handleNavigateView('dashboard')}
-              className="flex items-center gap-2 text-left group"
+              className="flex items-center gap-2 rounded-xl text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#08BD80] text-white shadow-sm shadow-[#08BD80]/30 transition group-hover:bg-[#06A46F]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#08BD80] text-white shadow-sm shadow-[#08BD80]/30 transition-colors group-hover:bg-[#06A46F]">
                 <Cpu className="h-4.5 w-4.5" />
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-sm sm:text-base font-extrabold tracking-tight text-[#1E293B] dark:text-white whitespace-nowrap">
                   OS Mastery
                 </span>
-                <span className="hidden xl:inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#047857] dark:text-emerald-300 whitespace-nowrap">
+                <span className="hidden xl:inline-flex items-center rounded-full border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#047857] dark:text-emerald-300 whitespace-nowrap">
                   EXAM
                 </span>
               </div>
@@ -575,7 +613,7 @@ export default function App() {
           </div>
 
           {/* Center: Clean Pill Navigation */}
-          <nav className="hidden lg:flex items-center gap-0.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 p-1 shrink-0">
+          <nav className="hidden lg:flex items-center gap-0.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/80 bg-slate-100/80 dark:bg-slate-900/75 p-1 shrink-0 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
@@ -583,10 +621,10 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => handleNavigateView(item.id)}
-                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50 ${
                     active
-                      ? 'bg-white dark:bg-slate-900 text-[#047857] dark:text-[#08BD80] shadow-xs ring-1 ring-emerald-500/25'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800'
+                      ? 'bg-white dark:bg-slate-800/95 text-[#047857] dark:text-[#08BD80] shadow-xs ring-1 ring-emerald-500/25 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#08BD80]' : ''}`} />
@@ -600,18 +638,18 @@ export default function App() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => setCmdOpen(true)}
-              className="hidden xl:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800/80 px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 transition hover:border-[#08BD80]/60 hover:text-slate-700 dark:hover:text-slate-200"
+              className="hidden xl:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-slate-900/85 px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 transition-all duration-150 hover:border-[#08BD80]/55 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
               title={`Search all ${totalLectures} lessons, numericals, and PYQs (Ctrl+K)`}
             >
               <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <span>Search</span>
-              <kbd className="rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 py-0.2 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              <kbd className="rounded border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 px-1 py-0.2 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                 Ctrl K
               </kbd>
             </button>
             <button
               onClick={() => setCmdOpen(true)}
-              className="inline-flex xl:hidden items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 transition hover:border-[#08BD80]/60"
+              className="inline-flex xl:hidden items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-2 text-slate-600 dark:text-slate-300 transition-all duration-150 hover:border-[#08BD80]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
               title="Quick search (Ctrl+K)"
               aria-label="Quick search"
             >
@@ -620,7 +658,7 @@ export default function App() {
 
             <button
               onClick={() => setDarkMode((d) => !d)}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 transition hover:border-[#08BD80]/60"
+              className="rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-2 text-slate-600 dark:text-slate-300 transition-all duration-150 hover:border-[#08BD80]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
               title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label="Toggle light/dark theme"
             >
@@ -633,7 +671,7 @@ export default function App() {
 
             <button
               onClick={() => setAgentOpen(true)}
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-[#08BD80] px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition hover:bg-[#06A46F]"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-[#08BD80] px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition-all duration-150 hover:bg-[#06A46F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B1120]"
             >
               <MessageCircleQuestion className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Ask a Doubt</span>
@@ -645,11 +683,11 @@ export default function App() {
       {/* Mobile Slide-Over Navigation & Curriculum Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
-            className="h-full w-80 max-w-[85vw] overflow-y-auto bg-white dark:bg-slate-900 p-5 shadow-2xl border-r border-slate-200 dark:border-slate-800"
+            className="h-full w-80 max-w-[85vw] overflow-y-auto bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-xl p-5 shadow-2xl border-r border-slate-200/80 dark:border-slate-800/90"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">

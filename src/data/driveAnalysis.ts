@@ -205,7 +205,7 @@ export const DRIVE_PAPERS: DrivePaperSummary[] = [
       'linux-device-drivers',
     ],
     keyPatterns: [
-      'Broadest end-to-end EXAM syllabus sweep: explicitly tests Disk Scheduling (FCFS/SCAN/C-SCAN), Free Space Management, Mobile OS, and Device Drivers!',
+      'Broadest end-to-end course content sweep: explicitly tests Disk Scheduling (FCFS/SCAN/C-SCAN), Free Space Management, Mobile OS, and Device Drivers!',
       '12-mark Banker’s problem + 12-mark Disk Scheduling + 12-mark Distributed OS (Data vs Computation Migration + Ricart-Agrawala).',
       'Directly validates Units 10 & 12 (Mobile OS components and Device Driver classification) as scorable End-Sem questions.',
     ],

@@ -100,7 +100,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Quiz Control Bar */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -124,15 +124,15 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
             <h3 className="mt-2 font-display text-lg font-extrabold text-[#1E293B] dark:text-white">
               Verify Your Understanding: {topicTitle}
             </h3>
-            <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
+            <p className="mt-1 text-sm text-[#64748B] dark:text-slate-300">
               Score <span className="font-bold text-[#047857] dark:text-[#08BD80]">≥ 75%</span> across all{' '}
               {questions.length} conceptual &amp; numerical questions to earn the{' '}
-              <span className="font-bold text-[#1E293B] dark:text-slate-200">Concept Understood</span> badge.
+              <span className="font-bold text-[#1E293B] dark:text-slate-100">Concept Understood</span> badge.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800/80 px-3 py-2 text-xs font-semibold text-[#3C4852] dark:text-slate-300">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/80 px-3 py-2 text-xs font-semibold text-[#3C4852] dark:text-slate-200 transition-colors duration-150 hover:border-[#08BD80]/55">
               <input
                 type="checkbox"
                 checked={instantFeedback}
@@ -145,7 +145,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
 
             <button
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition hover:border-[#08BD80]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200 transition-colors duration-150 hover:border-[#08BD80]/55"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset Quiz
@@ -175,10 +175,10 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
       {/* Diagnostic Result Banner after submission */}
       {quizSubmitted && (
         <div
-          className={`rounded-2xl border p-6 ${
+          className={`rounded-2xl border p-6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${
             conceptMastered
-              ? 'border-[#08BD80]/50 bg-[#ECFDF5] dark:bg-emerald-500/10'
-              : 'border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10'
+              ? 'border-[#08BD80]/55 bg-[#ECFDF5] dark:bg-emerald-500/12'
+              : 'border-amber-300 dark:border-amber-500/45 bg-amber-50 dark:bg-amber-500/12'
           }`}
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -263,7 +263,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
           return (
             <div
               key={q.id}
-              className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition"
+              className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors duration-150 hover:border-[#08BD80]/55"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -306,7 +306,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
               </div>
 
               {q.codeBlock && (
-                <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-emerald-200">
+                <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-emerald-200">
                   <code>{q.codeBlock}</code>
                 </pre>
               )}
@@ -317,7 +317,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                   const isRightOpt = optIdx === q.correctIndex;
 
                   let style =
-                    'border-slate-200 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/40 hover:border-[#08BD80] hover:bg-[#ECFDF5]/60 dark:hover:bg-emerald-500/10 text-[#3C4852] dark:text-slate-200';
+                    'border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/50 hover:border-[#08BD80]/55 hover:bg-[#ECFDF5]/60 dark:hover:bg-emerald-500/12 text-[#3C4852] dark:text-slate-100';
                   if (isRevealed) {
                     if (isRightOpt) {
                       style =
@@ -327,7 +327,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                         'border-rose-400 bg-rose-50 dark:bg-rose-500/15 text-rose-900 dark:text-rose-200';
                     } else {
                       style =
-                        'border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-400 dark:text-slate-500 opacity-75';
+                        'border-slate-200/70 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 opacity-75';
                     }
                   } else if (isPicked) {
                     style =
@@ -339,7 +339,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                       key={`${q.id}-opt-${optIdx}`}
                       onClick={() => handleSelect(q, optIdx)}
                       disabled={quizSubmitted || (instantFeedback && isRevealed)}
-                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition ${style}`}
+                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors duration-150 ${style}`}
                     >
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-current/30 font-mono text-[11px] font-bold">
                         {String.fromCharCode(65 + optIdx)}
@@ -387,8 +387,8 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
 
       {/* Final Evaluate & Save Mastery Button */}
       {!quizSubmitted && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5]/80 dark:bg-emerald-500/10 p-5">
-          <div className="text-sm text-[#3C4852] dark:text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/35 bg-[#ECFDF5]/80 dark:bg-emerald-500/10 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5">
+          <div className="text-sm text-[#3C4852] dark:text-slate-200">
             {answeredCount === questions.length ? (
               <span className="font-bold text-[#047857] dark:text-emerald-400">
                 All {questions.length} questions answered! Evaluate to record your concept mastery.

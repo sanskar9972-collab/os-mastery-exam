@@ -189,14 +189,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/70 p-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/75 p-4 pt-[12vh] backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_24px_60px_rgba(0,0,0,0.55)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3.5">
+        <div className="flex items-center gap-3 border-b border-slate-200/80 dark:border-slate-800/90 px-4 py-3.5">
           <Search className="h-5 w-5 text-slate-400" />
           <input
             autoFocus
@@ -207,7 +207,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           />
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200"
+            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-600 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -216,14 +216,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <div className="max-h-[55vh] overflow-y-auto p-2">
           {results.length === 0 ? (
             <div className="p-6 text-center">
-              <p className="text-sm text-slate-500 dark:text-slate-400">No direct syllabus match for "{query}".</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No direct content match for "{query}".</p>
               {query.trim() && (
                 <button
                   onClick={() => {
                     onAskAgent(query.trim());
                     onClose();
                   }}
-                  className="mt-3 rounded-xl bg-[#08BD80] px-4 py-2 text-xs font-bold text-white hover:bg-[#06A46F]"
+                  className="mt-3 rounded-xl bg-[#08BD80] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition-colors hover:bg-[#06A46F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/60"
                 >
                   Ask OS Doubt-Clearing Agent: "{query.trim()}"
                 </button>
@@ -234,9 +234,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               <button
                 key={item.id}
                 onClick={item.action}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-100/90 dark:hover:bg-slate-800/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/70 dark:border-slate-700/70 bg-slate-100/80 dark:bg-slate-800/80">
                   {iconFor(item.kind)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -247,7 +247,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     {item.subtitle}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">
+                <span className="shrink-0 rounded-md border border-slate-200/70 dark:border-slate-700/70 bg-slate-100/80 dark:bg-slate-800/80 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">
                   {item.badge ?? item.kind}
                 </span>
               </button>

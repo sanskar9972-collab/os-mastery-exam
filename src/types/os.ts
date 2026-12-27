@@ -20,12 +20,12 @@ export interface YouTubeLecture {
   url: string;       // https://www.youtube.com/watch?v=<youtubeId>
   playlistUrl?: string;   // Optional verified full-unit YouTube playlist URL for 100% subtopic depth
   playlistTitle?: string;
-  coveredSubtopics?: string[]; // Exact EXAM syllabus subtopics covered by this lecture/playlist
+  coveredSubtopics?: string[]; // Exact course content subtopics covered by this lecture/playlist
   duration: string;
   level: 'Core & Exam Focus' | 'Deep Dive & Systems' | 'Hands-On Kernel' | 'Problem Solving & PYQ';
   isProblemSolving?: boolean; // Highlights numerical / GATE / exam problem-solving lectures
-  courseLecNumber?: number;   // 1..111 from the EZCSE OS course playlist
-  sourceTrack?: 'ezcse-course' | 'practice-session'; // Primary course (Lec 1-111) vs kept Practice Session
+  courseLecNumber?: number;   // 1..111 from the core OS lecture series
+  sourceTrack?: 'core-lectures' | 'practice-session'; // Primary course (Lec 1-111) vs kept Practice Session
   summary: string;
   keyTakeaways: string[];
 }
@@ -61,7 +61,7 @@ export interface QuizQuestion {
 
 export interface LectureCheckQuestion {
   id: string;
-  lecNumber: number; // 1..111 exact EZCSE lecture number
+  lecNumber: number; // 1..111 exact lecture number
   question: string;
   codeBlock?: string;
   options: [string, string, string, string];

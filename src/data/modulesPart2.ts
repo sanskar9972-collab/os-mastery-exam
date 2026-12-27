@@ -30,13 +30,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
     relatedLabId: 'memory',
     lectures: [
       {
-        id: 'ezcse-lec-69',
+        id: 'lec-69',
         title: "Lec 69 · OS42 - Memory Management Unit | MMU",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'agU0UnLiqLo',
         url: 'https://www.youtube.com/watch?v=agU0UnLiqLo',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Memory Management Unit (MMU) & Hardware Address Translation",
           "Logical vs Physical Address Spaces",
@@ -46,7 +46,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 69,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Introduces the Memory Management Unit (MMU) hardware that translates CPU-generated logical addresses into physical RAM addresses at runtime.",
         keyTakeaways: [
@@ -55,13 +55,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-70',
+        id: 'lec-70',
         title: "Lec 70 · OS42a - Solved Example | Memory Access | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'b-7-l35HB-M',
         url: 'https://www.youtube.com/watch?v=b-7-l35HB-M',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "MMU Address Translation Numericals",
           "Memory Access & Effective Latency (GATE PYQ)",
@@ -70,7 +70,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 70,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Step-by-step GATE solved example computing memory access behavior and hardware address translation parameters.",
         keyTakeaways: [
@@ -79,13 +79,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-71',
+        id: 'lec-71',
         title: "Lec 71 · OS43 - Contiguous Memory Allocation | Fragmentation",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'DLb9MszatlQ',
         url: 'https://www.youtube.com/watch?v=DLb9MszatlQ',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Contiguous Memory Allocation (First Fit, Best Fit, Worst Fit)",
           "Fixed vs Variable Partitioning",
@@ -95,7 +95,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 71,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains contiguous memory allocation strategies across fixed and dynamic partitions along with internal and external fragmentation tradeoffs.",
         keyTakeaways: [
@@ -104,13 +104,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-72',
+        id: 'lec-72',
         title: "Lec 72 · OS44 - Paging | Page Table | TLB",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'R3Blt4-DHQA',
         url: 'https://www.youtube.com/watch?v=R3Blt4-DHQA',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Non-Contiguous Paging & Frame Allocation",
           "Page Table Structure & Bit Splitting",
@@ -120,7 +120,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 72,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Comprehensive core lecture covering paging address translation, page table organization, and Translation Lookaside Buffer (TLB) acceleration.",
         keyTakeaways: [
@@ -129,13 +129,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-73',
+        id: 'lec-73',
         title: "Lec 73 · OS44a - Solved Example 1 | Page Table | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'I0TM5jsYvKM',
         url: 'https://www.youtube.com/watch?v=I0TM5jsYvKM',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Page Table Size Calculation (GATE PYQ)",
           "Virtual Page Count & PTE Width",
@@ -144,7 +144,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 73,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Solved GATE numerical computing virtual page counts, frame number bit widths, and total per-process page table size.",
         keyTakeaways: [
@@ -153,13 +153,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-74',
+        id: 'lec-74',
         title: "Lec 74 · OS44b - Solved Example 2 | Page Table | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'DciEV7RfRmo',
         url: 'https://www.youtube.com/watch?v=DciEV7RfRmo',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Paging Address Translation Numericals (GATE PYQ)",
           "Logical-to-Physical Bit Mapping",
@@ -168,7 +168,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 74,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Worked GATE problem tracing logical-to-physical address translation and verifying page-table capacity constraints.",
         keyTakeaways: [
@@ -177,13 +177,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-75',
+        id: 'lec-75',
         title: "Lec 75 · OS44c - Solved Example 3 | TLB | Page Table | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'EtzI8l6k79Q',
         url: 'https://www.youtube.com/watch?v=EtzI8l6k79Q',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "TLB Hit Ratio & Effective Access Time (GATE PYQ)",
           "Page Table Memory Access Overhead",
@@ -192,7 +192,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 75,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "GATE solved numerical calculating Effective Access Time (EAT) from TLB lookup latency, hit ratio, and main-memory access time.",
         keyTakeaways: [
@@ -201,13 +201,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-76',
+        id: 'lec-76',
         title: "Lec 76 · OS45 - Hierarchical (Multi-level) Page Table | Two-level Page Table",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'NKD_VI4vZp4',
         url: 'https://www.youtube.com/watch?v=NKD_VI4vZp4',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Hierarchical (Multi-Level) Page Tables",
           "Two-Level Paging Bit Partitioning",
@@ -217,7 +217,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 76,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains why large flat page tables must be paged into hierarchical two-level and multi-level directory structures.",
         keyTakeaways: [
@@ -226,13 +226,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-77',
+        id: 'lec-77',
         title: "Lec 77 · OS45a - Solved Example | 3-Level Page Table | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'eaWNEiatlJE',
         url: 'https://www.youtube.com/watch?v=eaWNEiatlJE',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "3-Level Page Table Design (GATE PYQ)",
           "Multi-Level Address Bit Split & Memory Overhead",
@@ -241,7 +241,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 77,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Detailed GATE solved example partitioning a large virtual address space across a 3-level hierarchical page table.",
         keyTakeaways: [
@@ -250,13 +250,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-78',
+        id: 'lec-78',
         title: "Lec 78 · OS45b - Solved Example | Multi-level Page Table | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'lAfgT_nM830',
         url: 'https://www.youtube.com/watch?v=lAfgT_nM830',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Multi-Level Page Table Sizing (GATE PYQ)",
           "Outer & Inner Directory Constraints",
@@ -265,7 +265,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 78,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Worked GATE numerical solving multi-level page table depth, entry width, and frame-fit requirements.",
         keyTakeaways: [
@@ -274,13 +274,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-79',
+        id: 'lec-79',
         title: "Lec 79 · OS46 - Hashed Page Table",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: '-uAsL-RXw0g',
         url: 'https://www.youtube.com/watch?v=-uAsL-RXw0g',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Hashed Page Tables for Sparse Address Spaces",
           "Collision Chaining & Clustered Page Tables",
@@ -289,7 +289,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 79,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Covers hashed page tables used in sparse 64-bit address spaces to map virtual page numbers via hash buckets and linked chains.",
         keyTakeaways: [
@@ -298,13 +298,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-80',
+        id: 'lec-80',
         title: "Lec 80 · OS47 - Inverted page table",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: '9pXnMfKq7Hw',
         url: 'https://www.youtube.com/watch?v=9pXnMfKq7Hw',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Inverted Page Table (IPT) Architecture",
           "Physical-Frame-Indexed Global Lookup",
@@ -314,7 +314,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 80,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains how an Inverted Page Table bounds global page-table memory to physical RAM size by storing one entry per frame.",
         keyTakeaways: [
@@ -323,13 +323,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-81',
+        id: 'lec-81',
         title: "Lec 81 · OS48 - Swapping in Operating Systems",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'Zw0EBivUBgM',
         url: 'https://www.youtube.com/watch?v=Zw0EBivUBgM',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Process Swapping & Backing Store",
           "Medium-Term Scheduler & Context-Switch Transfer Cost",
@@ -338,7 +338,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 81,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains how operating systems swap entire processes or pages between main memory and secondary backing store to manage multiprogramming.",
         keyTakeaways: [
@@ -347,13 +347,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-82',
+        id: 'lec-82',
         title: "Lec 82 · OS49 - Virtual Memory | Demand Paging | Page Fault",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'yS1Vz2XprpY',
         url: 'https://www.youtube.com/watch?v=yS1Vz2XprpY',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Virtual Memory & Demand Paging",
           "Valid-Invalid Bit & Page Fault Servicing Steps",
@@ -363,7 +363,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 82,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Introduces virtual memory and lazy demand paging, tracing the full OS page-fault trap, disk fetch, PTE update, and instruction restart flow.",
         keyTakeaways: [
@@ -372,13 +372,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-83',
+        id: 'lec-83',
         title: "Lec 83 · OS49a - Solved Example 1 | Page Fault | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: '_XY8ukWwTOo',
         url: 'https://www.youtube.com/watch?v=_XY8ukWwTOo',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Page Fault Rate & EAT Calculation (GATE PYQ)",
           "Demand Paging Performance Bounds",
@@ -387,7 +387,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 83,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Concise GATE solved example applying the demand-paging Effective Access Time formula to evaluate page-fault overhead.",
         keyTakeaways: [
@@ -396,13 +396,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-84',
+        id: 'lec-84',
         title: "Lec 84 · OS49b - Solved Example 2 | Page Fault | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: '1njQhTaBAcs',
         url: 'https://www.youtube.com/watch?v=1njQhTaBAcs',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Page Fault Service Time & Dirty-Page Probability (GATE PYQ)",
           "Demand Paging Numerical Analysis",
@@ -411,7 +411,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 84,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "GATE solved problem incorporating modified-page write-back overhead into average page-fault service time calculations.",
         keyTakeaways: [
@@ -420,13 +420,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-85',
+        id: 'lec-85',
         title: "Lec 85 · OS49c - Solved Example 3 | Page Fault | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'FBdfGz0YgUE',
         url: 'https://www.youtube.com/watch?v=FBdfGz0YgUE',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Combined Page Fault & Instruction Restart Numericals (GATE PYQ)",
           "Multi-Operand Memory Reference Analysis",
@@ -435,7 +435,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 85,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Worked GATE example analyzing worst-case page faults during instruction fetch and memory-operand execution under demand paging.",
         keyTakeaways: [
@@ -444,13 +444,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-86',
+        id: 'lec-86',
         title: "Lec 86 · OS50 - Copy on Write | Operating Systems",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'sA9NGMc2Kf8',
         url: 'https://www.youtube.com/watch?v=sA9NGMc2Kf8',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Copy-on-Write (CoW) Virtual Memory Optimization",
           "Fast fork() & Zero-Fill-on-Demand Pages",
@@ -459,7 +459,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 86,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains Copy-on-Write (CoW), allowing parent and child processes after fork() to share read-only physical frames until a write occurs.",
         keyTakeaways: [
@@ -468,13 +468,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-87',
+        id: 'lec-87',
         title: "Lec 87 · OS51 - Page Replacement | Dirty Bit",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: '2l-n3u5YdkU',
         url: 'https://www.youtube.com/watch?v=2l-n3u5YdkU',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Page Replacement Fundamentals",
           "Dirty (Modified) Bit & Victim Write-Back Optimization",
@@ -483,7 +483,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 87,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains frame eviction when physical memory is full and how the hardware Dirty (Modified) bit avoids unnecessary disk write-backs.",
         keyTakeaways: [
@@ -492,13 +492,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-88',
+        id: 'lec-88',
         title: "Lec 88 · OS52 - FIFO Page Replacement Algorithm | Belady's Anomaly",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: '-VOt20GlI1U',
         url: 'https://www.youtube.com/watch?v=-VOt20GlI1U',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "FIFO Page Replacement Algorithm",
           "Belady's Anomaly & Non-Stack Behavior",
@@ -507,7 +507,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 88,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Traces First-In First-Out (FIFO) page replacement on reference strings and proves how Belady's Anomaly increases page faults with more frames.",
         keyTakeaways: [
@@ -516,13 +516,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-89',
+        id: 'lec-89',
         title: "Lec 89 · OS52a - Solved example | FIFO Page Replacement | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'EbspwcJoEs0',
         url: 'https://www.youtube.com/watch?v=EbspwcJoEs0',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "FIFO Reference String Trace (GATE PYQ)",
           "Page Fault & Hit Count Verification",
@@ -531,7 +531,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 89,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Quick GATE solved example tracing a page reference string under FIFO replacement to count exact page faults.",
         keyTakeaways: [
@@ -540,13 +540,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-90',
+        id: 'lec-90',
         title: "Lec 90 · OS53 - Least Recently Used (LRU) Page Replacement Algorithm",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'd56KmRK3Uww',
         url: 'https://www.youtube.com/watch?v=d56KmRK3Uww',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Least Recently Used (LRU) Page Replacement",
           "Stack Property & Hardware Implementation (Counters vs Stack)",
@@ -555,7 +555,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 90,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Covers the Least Recently Used (LRU) replacement algorithm, its temporal-locality foundation, implementation techniques, and immunity to Belady anomaly.",
         keyTakeaways: [
@@ -564,13 +564,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-91',
+        id: 'lec-91',
         title: "Lec 91 · OS54 - Optimal Page Replacement Algorithm",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'v5UesN4QjSc',
         url: 'https://www.youtube.com/watch?v=v5UesN4QjSc',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Optimal (Belady's MIN) Page Replacement",
           "Theoretical Lower Bound on Page Faults",
@@ -579,7 +579,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 91,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains the Optimal page replacement policy that evicts the page unused for the longest future duration to establish a theoretical benchmark.",
         keyTakeaways: [
@@ -588,13 +588,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-92',
+        id: 'lec-92',
         title: "Lec 92 · OS54a - Solved Example | Page Replacement | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'AF_matyGZGY',
         url: 'https://www.youtube.com/watch?v=AF_matyGZGY',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Comparative Page Replacement Trace (GATE PYQ)",
           "FIFO vs LRU vs Optimal Fault Count Comparison",
@@ -603,7 +603,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 92,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "GATE solved problem comparing page-fault counts across replacement algorithms on a shared reference string and frame budget.",
         keyTakeaways: [
@@ -612,13 +612,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-93',
+        id: 'lec-93',
         title: "Lec 93 · OS55 - Frame Allocation | Operating Systems",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'c93Pa_0t2ag',
         url: 'https://www.youtube.com/watch?v=c93Pa_0t2ag',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Frame Allocation Policies (Equal & Proportional)",
           "Minimum Frame Requirements per Process",
@@ -627,7 +627,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 93,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains how the OS partitions available physical frames across competing processes using equal, proportional, and priority-weighted allocation.",
         keyTakeaways: [
@@ -636,13 +636,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-94',
+        id: 'lec-94',
         title: "Lec 94 · OS56 - Global vs  Local Page Replacement | Operating Systems",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'tmMcWbiUbaA',
         url: 'https://www.youtube.com/watch?v=tmMcWbiUbaA',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Global vs Local Page Replacement",
           "Cross-Process Interference & Throughput Trade-Offs",
@@ -651,7 +651,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 94,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Contrasts global page replacement (reclaiming frames from any process) against local replacement (restricting eviction to the faulting process).",
         keyTakeaways: [
@@ -660,13 +660,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-95',
+        id: 'lec-95',
         title: "Lec 95 · OS57 - Thrashing | Working Set",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'cmloi8NSQgk',
         url: 'https://www.youtube.com/watch?v=cmloi8NSQgk',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Thrashing & Degree of Multiprogramming Collapse",
           "Denning's Working-Set Model & Locality of Reference",
@@ -675,7 +675,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 95,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains how excessive multiprogramming triggers catastrophic page-fault thrashing and how the Working-Set model restores system stability.",
         keyTakeaways: [
@@ -684,13 +684,13 @@ export const MODULES_PART_2: OsTopicModule[] = [
         ],
       },
       {
-        id: 'ezcse-lec-96',
+        id: 'lec-96',
         title: "Lec 96 · OS58 - Kernel Memory Allocation | Buddy System",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'LVoGZSHW7kQ',
         url: 'https://www.youtube.com/watch?v=LVoGZSHW7kQ',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Kernel Memory Allocation",
           "Buddy System Power-of-2 Splitting & Coalescing",
@@ -699,7 +699,7 @@ export const MODULES_PART_2: OsTopicModule[] = [
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 96,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Covers the kernel Buddy System allocator that splits and coalesces physically contiguous power-of-2 page blocks with minimal overhead.",
         keyTakeaways: [
@@ -1207,13 +1207,13 @@ kmem_cache_free(my_cache, obj);`,
     relatedLabId: 'disk',
     lectures: [
       {
-        id: 'ezcse-lec-97',
+        id: 'lec-97',
         title: "Lec 97 · OS59 - Hard Disk Drive | Disk Scheduling",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'ywYnr9-Cyx0',
         url: 'https://www.youtube.com/watch?v=ywYnr9-Cyx0',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Hard Disk Drive (HDD) Geometry: Platters, Tracks, Sectors & Cylinders",
           "Seek Time, Rotational Latency & Transfer Time",
@@ -1223,7 +1223,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 97,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Introduces magnetic Hard Disk Drive mechanical anatomy and derives total disk I/O latency from seek, rotation, and transfer components.",
         keyTakeaways: [
@@ -1232,13 +1232,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-98',
+        id: 'lec-98',
         title: "Lec 98 · OS59a - Solved Example 1 |  Hard Disk | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: '3qSt0LY1Qzk',
         url: 'https://www.youtube.com/watch?v=3qSt0LY1Qzk',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Hard Disk Capacity & Access Time Numerical (GATE PYQ)",
           "RPM, Rotational Delay & Transfer Rate Math",
@@ -1247,7 +1247,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 98,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Solved GATE numerical calculating disk capacity, rotational latency, and sector transfer timing from RPM and geometry specifications.",
         keyTakeaways: [
@@ -1256,13 +1256,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-99',
+        id: 'lec-99',
         title: "Lec 99 · OS59b - Solved Example 2 | Hard Disk | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'avNW6AdTJnI',
         url: 'https://www.youtube.com/watch?v=avNW6AdTJnI',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Hard Disk Transfer Rate & Seek Latency Numerical (GATE PYQ)",
           "Disk Geometry & Bandwidth Derivation",
@@ -1271,7 +1271,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 99,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Second GATE solved problem deriving sustained disk transfer bandwidth and total block read latency from physical drive parameters.",
         keyTakeaways: [
@@ -1280,13 +1280,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-100',
+        id: 'lec-100',
         title: "Lec 100 · OS60 - FCFS Disk Scheduling | Disk Scheduling",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'CG9LJIRoZ6E',
         url: 'https://www.youtube.com/watch?v=CG9LJIRoZ6E',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "FCFS Disk Scheduling Algorithm",
           "Total Head Movement & Seek-Time Calculation",
@@ -1295,7 +1295,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 100,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Walks through First-Come First-Served (FCFS) disk scheduling, computing exact cylinder head movement and highlighting erratic arm swings.",
         keyTakeaways: [
@@ -1304,13 +1304,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-101',
+        id: 'lec-101',
         title: "Lec 101 · OS61 - SCAN Disk Scheduling",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'Jkw45cVSmmM',
         url: 'https://www.youtube.com/watch?v=Jkw45cVSmmM',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "SCAN (Elevator) Disk Scheduling Algorithm",
           "Boundary Cylinder Sweep & Direction Reversal",
@@ -1319,7 +1319,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 101,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains SCAN (elevator) disk scheduling, showing how sweeping monotonically to a disk boundary prevents starvation while cutting seek distance.",
         keyTakeaways: [
@@ -1328,13 +1328,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-102',
+        id: 'lec-102',
         title: "Lec 102 · OS61a - Shortest Seek Time First (SSTF) Scheduling | Hard Disk | Solved example | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'ZsBpb_RUWcE',
         url: 'https://www.youtube.com/watch?v=ZsBpb_RUWcE',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Shortest Seek Time First (SSTF) Disk Scheduling (GATE PYQ)",
           "Greedy Nearest-Cylinder Selection & Starvation",
@@ -1343,7 +1343,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 102,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "GATE solved example tracing Shortest Seek Time First (SSTF) disk scheduling by always moving the head to the nearest pending cylinder.",
         keyTakeaways: [
@@ -1352,13 +1352,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-103',
+        id: 'lec-103',
         title: "Lec 103 · OS61b - Solved Example 1 | SSTF, FCFS Disk Scheduling | GATE",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'BvIfFU6qneg',
         url: 'https://www.youtube.com/watch?v=BvIfFU6qneg',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "SSTF vs FCFS Disk Scheduling Comparison (GATE PYQ)",
           "Head Movement & Seek-Time Numerical",
@@ -1367,7 +1367,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Problem Solving & PYQ',
         isProblemSolving: true,
         courseLecNumber: 103,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Solved GATE numerical comparing total cylinder head movement and seek-time savings of SSTF directly against FCFS on the same queue.",
         keyTakeaways: [
@@ -1376,13 +1376,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-104',
+        id: 'lec-104',
         title: "Lec 104 · OS62 - C-SCAN Disk Scheduling",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'Zi3Sv3PZyII',
         url: 'https://www.youtube.com/watch?v=Zi3Sv3PZyII',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "C-SCAN (Circular SCAN) Disk Scheduling",
           "Uniform Wait-Time Distribution & Flyback Return",
@@ -1391,7 +1391,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 104,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains Circular SCAN (C-SCAN) disk scheduling, which services requests in one sweep direction and wraps back to provide uniform wait times.",
         keyTakeaways: [
@@ -1400,13 +1400,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-105',
+        id: 'lec-105',
         title: "Lec 105 · OS63 - Introduction to Files | Directory",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'IccVcjB1RsE',
         url: 'https://www.youtube.com/watch?v=IccVcjB1RsE',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "File Concept, Attributes & File Types",
           "Logical Directory Abstraction & File Metadata",
@@ -1415,7 +1415,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 105,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Introduces OS file abstractions, standard file attributes (name, identifier, type, location, size, protection), and directory organization.",
         keyTakeaways: [
@@ -1424,13 +1424,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-106',
+        id: 'lec-106',
         title: "Lec 106 · OS64 - File operations | File access",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'tQL_qcvI76E',
         url: 'https://www.youtube.com/watch?v=tQL_qcvI76E',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "File Operations (create, open, read, write, seek, delete)",
           "Open-File Table & File Locking",
@@ -1440,7 +1440,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 106,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Covers core OS file operations, per-process versus system-wide open-file tables, and sequential, direct, and indexed file access methods.",
         keyTakeaways: [
@@ -1449,13 +1449,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-107',
+        id: 'lec-107',
         title: "Lec 107 · OS65 - Directory Structure",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'ibXj-wMGr-g',
         url: 'https://www.youtube.com/watch?v=ibXj-wMGr-g',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Single-Level, Two-Level & Tree-Structured Directories",
           "Acyclic-Graph Directories & Hard vs Symbolic Links",
@@ -1465,7 +1465,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 107,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explores directory hierarchy evolutions from single-level namespaces to tree, acyclic-graph (links), and general-graph directory structures.",
         keyTakeaways: [
@@ -1474,13 +1474,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-108',
+        id: 'lec-108',
         title: "Lec 108 · OS66 - Directory Implementation",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'ehd4kZPHvKQ',
         url: 'https://www.youtube.com/watch?v=ehd4kZPHvKQ',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Directory Implementation Strategies",
           "Linear List vs Hash Table Lookup Performance",
@@ -1489,7 +1489,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 108,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Compares linear-list and hash-table directory implementations in terms of insertion simplicity, search time complexity, and collision handling.",
         keyTakeaways: [
@@ -1498,13 +1498,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-109',
+        id: 'lec-109',
         title: "Lec 109 · OS67 - Contiguous Allocation | File Storage",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'bCVjl9cv1AE',
         url: 'https://www.youtube.com/watch?v=bCVjl9cv1AE',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Contiguous File Storage Allocation",
           "Extent-Based Optimization & External Fragmentation",
@@ -1513,7 +1513,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 109,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains contiguous disk block allocation, highlighting its fast sequential and direct access alongside external fragmentation and file-growth limits.",
         keyTakeaways: [
@@ -1522,13 +1522,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-110',
+        id: 'lec-110',
         title: "Lec 110 · OS68 - Linked Allocation | FAT | File Storage",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'WkybVuAlZVA',
         url: 'https://www.youtube.com/watch?v=WkybVuAlZVA',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Linked File Allocation & Pointer Overhead",
           "File Allocation Table (FAT) Optimization",
@@ -1537,7 +1537,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 110,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Covers linked block allocation and the File Allocation Table (FAT) design that centralizes block-chain pointers for faster random access.",
         keyTakeaways: [
@@ -1546,13 +1546,13 @@ kmem_cache_free(my_cache, obj);`,
         ],
       },
       {
-        id: 'ezcse-lec-111',
+        id: 'lec-111',
         title: "Lec 111 · OS69 - Indexed Allocation | File Storage",
-        channel: 'EZCSE',
+        channel: 'OS Course',
         youtubeId: 'ugU0Z9UwT2g',
         url: 'https://www.youtube.com/watch?v=ugU0Z9UwT2g',
         playlistUrl: 'https://www.youtube.com/playlist?list=PL1XjRDnU2tOipNUtu22aHUGC4SADqHrYF',
-        playlistTitle: 'EZCSE Complete Operating Systems (Lec 1–111)',
+        playlistTitle: 'Complete Operating Systems Lectures (Lec 1–111)',
         coveredSubtopics: [
           "Indexed File Allocation & Per-File Index Blocks",
           "Linked, Multi-Level & Combined (UNIX Inode) Indexing",
@@ -1561,7 +1561,7 @@ kmem_cache_free(my_cache, obj);`,
         level: 'Core & Exam Focus',
         isProblemSolving: false,
         courseLecNumber: 111,
-        sourceTrack: 'ezcse-course',
+        sourceTrack: 'core-lectures',
         summary:
           "Explains indexed file allocation using per-file index blocks and scales it to multi-level and combined UNIX inode trees for huge files.",
         keyTakeaways: [

@@ -42,7 +42,7 @@ function createWelcomeMessage(): AgentMessage {
     timestamp: Date.now(),
     content: [
       '## Welcome to Your EXAM Operating Systems AI Tutor!',
-      'Ask any doubt — I run **Built-in OS Expert Mode** instantly (zero setup, 100% offline-capable) with live numerical solvers & full EXAM syllabus + Lec 1–111 indexing, or switch to **Live Gemini 3.5 Flash-Lite** via the gear icon.',
+      'Ask any doubt — I run **Built-in OS Expert Mode** instantly (zero setup, 100% offline-capable) with live numerical solvers & full course content & Lec 1–111 indexing, or switch to **Live Gemini 3.5 Flash-Lite** via the gear icon.',
       '',
       '- **Live Solvers:** TLB/Demand-Paging EAT math, FIFO/LRU/Optimal page replacement traces, `fork()` trees, and Virtual Address bit-splits.',
       '- **Exam & Interview Coaching:** Ask *"summarize this topic"*, *"key formulas"*, or *"interview traps here"* anytime!',
@@ -510,7 +510,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
       )
       .sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10))
       .join(' | ');
-    return `${modList}\n${activeDetail}\n\nEZCSE Lecture 1–111 Index:\n${lecCatalog}`;
+    return `${modList}\n${activeDetail}\n\nCourse Lecture 1–111 Index:\n${lecCatalog}`;
   }, [modules, context.activeTopicId]);
 
   const submitQuery = async (rawText: string) => {

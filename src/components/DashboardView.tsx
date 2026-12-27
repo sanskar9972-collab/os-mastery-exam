@@ -58,14 +58,14 @@ const FILTER_OPTIONS: Array<{ id: string; label: string; unitMatch?: OsTopicModu
   { id: 'linux', label: 'Linux Kernel & Drivers', unitMatch: 'Linux Kernel & Drivers' },
 ];
 
-function isEzcseCourseLecture(lec: YouTubeLecture): boolean {
-  return lec.sourceTrack === 'ezcse-course' || typeof lec.courseLecNumber === 'number';
+function isCoreCourseLecture(lec: YouTubeLecture): boolean {
+  return lec.sourceTrack === 'core-lectures' || typeof lec.courseLecNumber === 'number';
 }
 
 function isPracticeSessionLecture(lec: YouTubeLecture): boolean {
   return (
     lec.sourceTrack === 'practice-session' ||
-    (!isEzcseCourseLecture(lec) && Boolean(lec.isProblemSolving || lec.level === 'Problem Solving & PYQ'))
+    (!isCoreCourseLecture(lec) && Boolean(lec.isProblemSolving || lec.level === 'Problem Solving & PYQ'))
   );
 }
 
@@ -99,7 +99,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const map = new Map<
       TopicId,
       {
-        ezcseCount: number;
+        coreCount: number;
         practiceCount: number;
         lecRange: string | null;
         minLec: number | null;
@@ -111,11 +111,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const lecNums = m.lectures
         .map((l) => l.courseLecNumber)
         .filter((n): n is number => typeof n === 'number');
-      const ezcseCount = m.lectures.filter(isEzcseCourseLecture).length;
+      const coreCount = m.lectures.filter(isCoreCourseLecture).length;
       const practiceCount = m.lectures.filter(isPracticeSessionLecture).length;
       const watchedCount = m.lectures.filter((l) => watchedLectureIds.includes(l.id)).length;
       map.set(m.id, {
-        ezcseCount,
+        coreCount,
         practiceCount,
         lecRange: formatLecRange(lecNums),
         minLec: lecNums.length > 0 ? Math.min(...lecNums) : null,
@@ -127,13 +127,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const {
     totalLectures,
-    ezcseCoreCount,
+    coreLectureCount,
     practiceSessionCount,
     maxCourseLec,
     firstSequentialEntry,
   } = useMemo(() => {
     let total = 0;
-    let ezcse = 0;
+    let core = 0;
     let practice = 0;
     let maxLec = 0;
     let firstSeq: { topicId: TopicId; lectureId: string; lecNum: number } | null = null;
@@ -141,7 +141,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     for (const m of modules) {
       for (const l of m.lectures) {
         total += 1;
-        if (isEzcseCourseLecture(l)) ezcse += 1;
+        if (isCoreCourseLecture(l)) core += 1;
         if (isPracticeSessionLecture(l)) practice += 1;
         if (typeof l.courseLecNumber === 'number') {
           if (l.courseLecNumber > maxLec) maxLec = l.courseLecNumber;
@@ -154,9 +154,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
     return {
       totalLectures: total,
-      ezcseCoreCount: ezcse,
+      coreLectureCount: core,
       practiceSessionCount: practice,
-      maxCourseLec: maxLec || ezcse,
+      maxCourseLec: maxLec || core,
       firstSequentialEntry: firstSeq,
     };
   }, [modules]);
@@ -241,24 +241,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const strokeOffset =
     circumference - (Math.min(100, Math.max(0, readinessPct)) / 100) * circumference;
 
-  const hasSequentialCourse = ezcseCoreCount > 0;
+  const hasSequentialCourse = coreLectureCount > 0;
 
   return (
     <div className="space-y-9">
-      {/* Unacademy Plus Batch Hero Card */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 lg:p-9 shadow-[0_2px_14px_rgba(15,23,42,0.04)]">
-        {/* Subtle calm emerald corner glow */}
+      {/* Structured Batch Hero Card */}
+      <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-6 sm:p-8 lg:p-9 shadow-[0_4px_24px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_36px_rgba(0,0,0,0.28)]">
+        {/* Subtle calm emerald & sky ambient glows */}
         <div className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-[#08BD80]/10 dark:bg-[#08BD80]/12 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 -bottom-28 h-64 w-64 rounded-full bg-sky-500/5 dark:bg-sky-500/8 blur-3xl" />
 
         <div className="relative space-y-6">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-3xl space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-[#047857] dark:text-emerald-300">
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-[#047857] dark:text-emerald-300">
                   <span className="h-2 w-2 rounded-full bg-[#08BD80]" />
                   EXAM STRUCTURED BATCH • OPERATING SYSTEMS
                 </span>
-                <span className="rounded-full border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                <span className="rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/85 px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                   Credits (3-0-2) 4
                 </span>
               </div>
@@ -270,8 +271,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               <p className="text-sm sm:text-[15px] leading-relaxed text-[#64748B] dark:text-slate-300 max-w-2xl">
                 {hasSequentialCourse
-                  ? `Master all 12 EXAM units with ${ezcseCoreCount} sequential EZCSE lectures (Lec 1–${maxCourseLec}), ${practiceSessionCount} focused problem-solving sessions, ${totalQuizzes} concept quizzes, 8 EXAM PYQ papers, and an inbuilt 24×7 doubt tutor.`
-                  : 'Full syllabus coverage from Interrupts & Deadlocks to Distributed OS, Mobile OS & Linux Device Drivers — with worked numerical sessions, 8 EXAM PYQ papers, and an inbuilt doubt tutor.'}
+                  ? `Master all ${modules.length} OS modules with ${coreLectureCount} structured lectures (Lec 1–${maxCourseLec}), ${practiceSessionCount} focused problem-solving sessions, ${totalQuizzes} concept quizzes, 8 past exam papers, and an inbuilt 24×7 doubt tutor.`
+                  : 'Complete coverage across all 12 OS modules from Interrupts & Deadlocks to Distributed OS, Mobile OS & Linux Device Drivers — with worked numerical sessions, 8 past exam papers, and an inbuilt 24×7 doubt tutor.'}
               </p>
 
               {/* 4 Clean Stat Pills */}
@@ -280,7 +281,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <Video className="h-4 w-4 text-[#08BD80]" />
                   <span>
                     {hasSequentialCourse
-                      ? `${ezcseCoreCount} EZCSE Core (Lec 1–${maxCourseLec})`
+                      ? `${coreLectureCount} Lectures (Lec 1–${maxCourseLec})`
                       : `${totalLectures} Video Lectures`}
                   </span>
                 </div>
@@ -292,7 +293,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <Brain className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   <span>{totalQuizzes} Quiz Qs</span>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/80 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200">
                   <Briefcase className="h-4 w-4 text-slate-500 dark:text-slate-300" />
                   <span>{totalInterviewCount + totalExamCount}+ Exam &amp; Interview PROBLEMS</span>
                 </div>
@@ -302,7 +303,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   onClick={handleStartSequential}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#08BD80] px-5 py-3 text-sm font-bold text-white shadow-sm shadow-[#08BD80]/30 transition hover:bg-[#06A46F]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#08BD80] px-5 py-3 text-sm font-bold text-white shadow-sm shadow-[#08BD80]/30 transition-all duration-200 hover:bg-[#06A46F] hover:shadow-md hover:shadow-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900"
                 >
                   <ListOrdered className="h-4 w-4" />
                   {hasSequentialCourse
@@ -313,7 +314,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 <button
                   onClick={() => onNavigateView('practice')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-sm font-bold text-[#1E293B] dark:text-slate-100 transition hover:border-[#08BD80] hover:text-[#047857] dark:hover:text-emerald-300"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-800/85 px-4 py-3 text-sm font-bold text-[#1E293B] dark:text-slate-100 transition-all duration-200 hover:border-[#08BD80]/60 hover:text-[#047857] dark:hover:text-emerald-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900"
                 >
                   <FileText className="h-4 w-4 text-amber-500" />
                   PYQ Practice Sets
@@ -321,7 +322,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 <button
                   onClick={() => onNavigateView('agent')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-4 py-3 text-sm font-bold text-[#047857] dark:text-emerald-300 transition hover:bg-emerald-100/80 dark:hover:bg-emerald-500/25"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-4 py-3 text-sm font-bold text-[#047857] dark:text-emerald-300 transition-all duration-200 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900"
                 >
                   <MessageCircleQuestion className="h-4 w-4 text-[#08BD80]" />
                   Ask a Doubt
@@ -330,7 +331,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             {/* Right Side: Calm Batch Progress Card */}
-            <div className="w-full lg:w-80 shrink-0 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/70 p-5">
+            <div className="w-full lg:w-80 shrink-0 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB]/90 dark:bg-[#0B1120]/75 p-5 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
                   Batch Progress
@@ -413,11 +414,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3 text-xs">
+              <div className="mt-4 flex items-center justify-between border-t border-slate-200/80 dark:border-slate-800/90 pt-3 text-xs">
                 <span className="text-[#64748B] dark:text-slate-400">Next up:</span>
                 <button
                   onClick={() => onSelectTopic(resumeModule?.id ?? 'os-overview-interrupts')}
-                  className="font-bold text-[#047857] dark:text-[#08BD80] hover:underline truncate max-w-[185px]"
+                  className="font-bold text-[#047857] dark:text-[#08BD80] hover:underline truncate max-w-[185px] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
                 >
                   M{String(resumeModule?.moduleNumber ?? 1).padStart(2, '0')}: {resumeModule?.shortTitle}
                 </button>
@@ -427,7 +428,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {/* Prominent Continue Watching Banner (shown when lastLecture exists) */}
           {lastLectureInfo && (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-emerald-200/90 dark:border-emerald-500/35 bg-gradient-to-r from-[#ECFDF5] via-[#ECFDF5]/60 to-white dark:from-emerald-500/15 dark:via-emerald-500/10 dark:to-slate-900 px-5 py-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-emerald-200/80 dark:border-emerald-500/30 bg-gradient-to-r from-[#ECFDF5] via-[#ECFDF5]/60 to-white dark:from-emerald-500/12 dark:via-emerald-500/8 dark:to-slate-900/80 px-5 py-4 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#08BD80] text-white shadow-sm shadow-[#08BD80]/30">
                   <Play className="h-5 w-5 ml-0.5 fill-current" />
@@ -456,7 +457,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               <button
                 onClick={handleResumeLast}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#08BD80] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm shadow-[#08BD80]/25 transition hover:bg-[#06A46F]"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#08BD80] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm shadow-[#08BD80]/25 transition-all duration-200 hover:bg-[#06A46F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900"
               >
                 Resume Now
                 <ArrowRight className="h-4 w-4" />
@@ -466,33 +467,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* Interactive "EXAM Syllabus ↔ Lec 1–111" Master Course Map */}
-      <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-[0_1px_4px_rgba(15,23,42,0.03)] space-y-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between border-b border-slate-100 dark:border-slate-800 pb-5">
+      {/* Interactive Course Content Map */}
+      <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-6 sm:p-7 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] space-y-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between border-b border-slate-100 dark:border-slate-800/90 pb-5">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-0.5 text-[11px] font-extrabold text-[#047857] dark:text-emerald-300">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-[#047857] dark:text-emerald-300">
               <Compass className="h-3.5 w-3.5 text-[#08BD80]" />
-              SYLLABUS ↔ LECTURE ROADMAP
+              COURSE CONTENT
             </div>
             <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#1E293B] dark:text-white">
-              EXAM Syllabus ↔ {hasSequentialCourse ? `EZCSE Lec 1–${maxCourseLec}` : 'Master Course'} Map
+              Content
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 max-w-2xl">
-              Follow the sequential EZCSE playlist across Core OS Modules 01–08, then master Modules 09–12 through curated Practice Sessions, Deep-Dive Notes, Quizzes &amp; Practice Set 4.
+              Follow all {hasSequentialCourse ? coreLectureCount : totalLectures} sequential lectures across Modules 01–08, then master Modules 09–12 through curated Practice Sessions, Deep-Dive Notes, Quizzes &amp; Practice Set 4.
             </p>
           </div>
 
           {/* 4 Calm Summary Counters */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
-            <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5]/60 dark:bg-emerald-500/10 px-3.5 py-2">
+            <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5]/60 dark:bg-emerald-500/10 px-3.5 py-2 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
               <div className="font-mono text-base font-extrabold text-[#047857] dark:text-[#08BD80]">
-                {hasSequentialCourse ? ezcseCoreCount : totalLectures}
+                {hasSequentialCourse ? coreLectureCount : totalLectures}
               </div>
               <div className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 whitespace-nowrap">
-                {hasSequentialCourse ? `EZCSE (Lec 1–${maxCourseLec})` : 'Total Lectures'}
+                {hasSequentialCourse ? `Lectures (Lec 1–${maxCourseLec})` : 'Total Lectures'}
               </div>
             </div>
-            <div className="rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2">
+            <div className="rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
               <div className="font-mono text-base font-extrabold text-amber-700 dark:text-amber-300">
                 {practiceSessionCount}
               </div>
@@ -500,7 +501,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Practice Sessions
               </div>
             </div>
-            <div className="rounded-xl border border-sky-200/80 dark:border-sky-500/30 bg-sky-50/70 dark:bg-sky-500/10 px-3.5 py-2">
+            <div className="rounded-xl border border-sky-200/80 dark:border-sky-500/30 bg-sky-50/70 dark:bg-sky-500/10 px-3.5 py-2 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
               <div className="font-mono text-base font-extrabold text-sky-700 dark:text-sky-300">
                 {totalQuizzes}
               </div>
@@ -508,7 +509,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Concept Quiz Qs
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800/80 px-3.5 py-2">
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/80 px-3.5 py-2 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
               <div className="font-mono text-base font-extrabold text-[#1E293B] dark:text-white">
                 {totalInterviewCount + totalExamCount}+
               </div>
@@ -524,7 +525,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {modules.map((m) => {
             const st = moduleStatsMap.get(m.id);
             const lecRange = st?.lecRange ?? null;
-            const ezcseCnt = st?.ezcseCount ?? 0;
+            const coreCnt = st?.coreCount ?? 0;
             const pracCnt = st?.practiceCount ?? 0;
             const watchedCnt = st?.watchedCount ?? 0;
             const modPct = m.lectures.length > 0 ? Math.round((watchedCnt / m.lectures.length) * 100) : 0;
@@ -534,7 +535,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 key={`map-${m.id}`}
                 onClick={() => onSelectTopic(m.id)}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-[#F7F9FB]/80 dark:bg-slate-950/50 p-3.5 text-left transition hover:border-[#08BD80]/70 hover:bg-white dark:hover:bg-slate-900 hover:shadow-xs"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB]/85 dark:bg-[#0B1120]/65 p-3.5 text-left dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#08BD80]/55 hover:bg-white dark:hover:bg-slate-900/95 hover:shadow-lg hover:shadow-emerald-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -543,7 +544,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </span>
 
                     {lecRange ? (
-                      <span className="rounded-full border border-emerald-200 dark:border-emerald-500/35 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#047857] dark:text-emerald-300">
+                      <span className="rounded-full border border-emerald-200/80 dark:border-emerald-500/35 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#047857] dark:text-emerald-300">
                         {lecRange}
                       </span>
                     ) : (
@@ -553,16 +554,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-2 font-display text-xs sm:text-[13px] font-extrabold text-[#1E293B] dark:text-white group-hover:text-[#047857] dark:group-hover:text-[#08BD80] transition line-clamp-1">
+                  <div className="mt-2 font-display text-xs sm:text-[13px] font-extrabold text-[#1E293B] dark:text-white group-hover:text-[#047857] dark:group-hover:text-[#08BD80] transition-colors line-clamp-1">
                     {m.shortTitle}
                   </div>
                 </div>
 
                 <div className="mt-2.5 space-y-2">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#64748B] dark:text-slate-400">
-                    {ezcseCnt > 0 && (
+                    {coreCnt > 0 && (
                       <span className="font-semibold text-[#3C4852] dark:text-slate-300">
-                        {ezcseCnt} Core
+                        {coreCnt} Core
                       </span>
                     )}
                     {pracCnt > 0 && (
@@ -570,7 +571,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {pracCnt} Practice
                       </span>
                     )}
-                    {ezcseCnt === 0 && pracCnt === 0 && (
+                    {coreCnt === 0 && pracCnt === 0 && (
                       <span className="font-medium text-violet-700 dark:text-violet-300">
                         {m.sections.length} Notes • Set 4
                       </span>
@@ -618,10 +619,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   key={opt.id}
                   onClick={() => setUnitFilter(opt.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition whitespace-nowrap ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50 ${
                     active
-                      ? 'bg-[#08BD80] text-white shadow-xs'
-                      : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[#64748B] dark:text-slate-300 hover:border-[#08BD80]/50 hover:text-[#1E293B] dark:hover:text-white'
+                      ? 'bg-[#08BD80] text-white shadow-xs shadow-emerald-500/20'
+                      : 'border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 text-[#64748B] dark:text-slate-300 hover:border-[#08BD80]/55 hover:text-[#1E293B] dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -635,7 +636,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {filteredModules.map((m) => {
             const st = moduleStatsMap.get(m.id);
             const lecRange = st?.lecRange ?? null;
-            const ezcseCnt = st?.ezcseCount ?? 0;
+            const coreCnt = st?.coreCount ?? 0;
             const pracCnt = st?.practiceCount ?? 0;
             const watchedCount = st?.watchedCount ?? 0;
             const score = quizScores[m.id];
@@ -647,22 +648,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div
                 key={m.id}
                 onClick={() => onSelectTopic(m.id)}
-                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition hover:-translate-y-0.5 hover:border-[#08BD80]/70 hover:shadow-md"
+                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-5 shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#08BD80]/55 hover:shadow-lg hover:shadow-emerald-500/5"
               >
                 <div>
                   {/* Top Row: Module Number + Lec Range / Study Track + Quiz Score */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#3C4852] dark:text-slate-200">
+                      <span className="rounded-lg bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#3C4852] dark:text-slate-200">
                         M{String(m.moduleNumber).padStart(2, '0')}
                       </span>
 
                       {lecRange ? (
-                        <span className="rounded-full border border-emerald-200 dark:border-emerald-500/35 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#047857] dark:text-emerald-300">
+                        <span className="rounded-full border border-emerald-200/80 dark:border-emerald-500/35 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#047857] dark:text-emerald-300">
                           {lecRange}
                         </span>
                       ) : (
-                        <span className="rounded-full border border-violet-200 dark:border-violet-500/35 bg-violet-50 dark:bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-700 dark:text-violet-300">
+                        <span className="rounded-full border border-violet-200/80 dark:border-violet-500/35 bg-violet-50 dark:bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-700 dark:text-violet-300">
                           Practice &amp; Study Track
                         </span>
                       )}
@@ -680,19 +681,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
 
                   {/* Module Title & Concise Overview */}
-                  <h3 className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white group-hover:text-[#047857] dark:group-hover:text-[#08BD80] transition leading-snug">
+                  <h3 className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white group-hover:text-[#047857] dark:group-hover:text-[#08BD80] transition-colors leading-snug">
                     {m.title}
                   </h3>
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#64748B] dark:text-slate-400">
                     {m.overview}
                   </p>
 
-                  {/* Top 3 Syllabus Chips */}
+                  {/* Top 3 Topic Chips */}
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {m.syllabusCoverage.slice(0, 3).map((chip) => (
                       <span
                         key={chip}
-                        className="rounded-md border border-slate-200/70 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/60 px-2 py-0.5 text-[10px] font-semibold text-[#3C4852] dark:text-slate-300"
+                        className="rounded-md border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-[#0B1120]/70 px-2 py-0.5 text-[10px] font-semibold text-[#3C4852] dark:text-slate-300"
                       >
                         {chip}
                       </span>
@@ -708,10 +709,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="mt-4 space-y-3.5">
                   {/* Track Breakdown Pills */}
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                    {ezcseCnt > 0 && (
+                    {coreCnt > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 px-2.5 py-1 text-[#047857] dark:text-emerald-300">
                         <PlayCircle className="h-3.5 w-3.5 text-[#08BD80]" />
-                        {ezcseCnt} EZCSE Core
+                        {coreCnt} Lectures
                       </span>
                     )}
                     {pracCnt > 0 && (
@@ -751,13 +752,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-[#F7F9FB] dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 px-3 py-2 text-[11px] text-[#64748B] dark:text-slate-400">
-                      Beyond EZCSE Lec 1–111 • Mastered via Deep-Dive Notes, Quiz &amp; Set 4
+                    <div className="rounded-xl bg-[#F7F9FB] dark:bg-[#0B1120]/70 border border-slate-200/80 dark:border-slate-800/90 px-3 py-2 text-[11px] text-[#64748B] dark:text-slate-400">
+                      Beyond Lec 1–{maxCourseLec} • Mastered via Deep-Dive Notes, Quiz &amp; Set 4
                     </div>
                   )}
 
                   {/* Footer Row */}
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800/90 pt-3">
                     <div className="flex items-center gap-2 text-[11px] font-semibold text-[#64748B] dark:text-slate-400">
                       <span className="inline-flex items-center gap-1">
                         <BookOpen className="h-3.5 w-3.5 text-slate-400" />
@@ -769,7 +770,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             e.stopPropagation();
                             onOpenLab(m.relatedLabId!);
                           }}
-                          className="inline-flex items-center gap-1 rounded-md border border-violet-200 dark:border-violet-500/30 bg-violet-50 dark:bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-500/25"
+                          className="inline-flex items-center gap-1 rounded-md border border-violet-200/80 dark:border-violet-500/30 bg-violet-50 dark:bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300 transition-colors hover:bg-violet-100 dark:hover:bg-violet-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50"
                         >
                           <FlaskConical className="h-3 w-3" /> Lab
                         </button>
@@ -778,7 +779,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                     <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#08BD80] group-hover:text-[#06A46F]">
                       {hasVideos ? 'Open Classroom' : 'Open Study Guide'}
-                      <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </div>
@@ -792,13 +793,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <button
           onClick={() => onNavigateView('labs')}
-          className="group rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition hover:border-[#08BD80]/70 hover:shadow-md"
+          className="group rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-5 text-left shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#08BD80]/55 hover:shadow-lg hover:shadow-emerald-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#08BD80]">
               <FlaskConical className="h-5 w-5" />
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-[#08BD80]" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#08BD80]" />
           </div>
           <div className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white">
             Interactive OS Labs (5)
@@ -810,13 +811,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <button
           onClick={() => onNavigateView('practice')}
-          className="group rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition hover:border-amber-400 hover:shadow-md"
+          className="group rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-5 text-left shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#08BD80]/55 hover:shadow-lg hover:shadow-emerald-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400">
               <FileText className="h-5 w-5" />
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-amber-500" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition-all duration-200 group-hover:translate-x-1 group-hover:text-amber-500" />
           </div>
           <div className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white">
             8-Paper Practice Sets ({practiceSetCount})
@@ -828,13 +829,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <button
           onClick={() => onNavigateView('vault')}
-          className="group rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition hover:border-sky-400 hover:shadow-md"
+          className="group rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-5 text-left shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#08BD80]/55 hover:shadow-lg hover:shadow-emerald-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400">
               <Briefcase className="h-5 w-5" />
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-sky-500 dark:group-hover:text-sky-400" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition-all duration-200 group-hover:translate-x-1 group-hover:text-sky-500 dark:group-hover:text-sky-400" />
           </div>
           <div className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white">
             PROBLEMS ({totalInterviewCount + totalExamCount}+)
@@ -846,13 +847,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <button
           onClick={() => onNavigateView('agent')}
-          className="group rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition hover:border-[#08BD80]/70 hover:shadow-md"
+          className="group rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-5 text-left shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#08BD80]/55 hover:shadow-lg hover:shadow-emerald-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#08BD80]">
               <Sparkles className="h-5 w-5" />
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-[#08BD80]" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#08BD80]" />
           </div>
           <div className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white">
             24×7 OS Doubt Tutor
@@ -864,7 +865,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Prescribed Textbooks Reference Shelf */}
-      <section className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-6 shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         <div className="flex items-center gap-2">
           <BookMarked className="h-5 w-5 text-[#08BD80]" />
           <h3 className="font-display text-lg font-extrabold text-[#1E293B] dark:text-white">
@@ -875,7 +876,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {REFERENCES.map((ref) => (
             <div
               key={ref.title}
-              className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/60 p-3.5"
+              className="rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-[#F7F9FB] dark:bg-[#0B1120]/65 p-3.5 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-colors hover:border-slate-300 dark:hover:border-slate-700"
             >
               <div className="text-xs font-bold text-[#1E293B] dark:text-white">{ref.title}</div>
               <div className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">{ref.authors}</div>
