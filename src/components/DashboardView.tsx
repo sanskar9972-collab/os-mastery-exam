@@ -259,9 +259,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span className="h-2 w-2 rounded-full bg-[#08BD80]" />
                   EXAM STRUCTURED BATCH • OPERATING SYSTEMS
                 </span>
-                <span className="rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-[#F7F9FB] dark:bg-slate-800/85 px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                  Credits (3-0-2) 4
-                </span>
               </div>
 
               <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1E293B] dark:text-white leading-[1.14]">

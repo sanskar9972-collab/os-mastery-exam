@@ -65,6 +65,89 @@
   animation: eqBounce 0.85s ease-in-out 0.35s infinite;
 }
 
+/* Minimal OS boot splash screen animations */
+@keyframes splashIconIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashBarFill {
+  0% {
+    width: 0%;
+  }
+  35% {
+    width: 48%;
+  }
+  75% {
+    width: 84%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes splashGlowPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+.animate-splash-icon {
+  animation: splashIconIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-splash-fade {
+  opacity: 0;
+  animation: splashFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+.animate-splash-bar {
+  width: 0%;
+  animation: splashBarFill 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+.animate-splash-glow {
+  animation: splashGlowPulse 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-splash-icon,
+  .animate-splash-fade {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .animate-splash-bar {
+    animation-duration: 0.55s;
+    animation-delay: 0s;
+  }
+  .animate-splash-glow {
+    animation: none;
+  }
+}
+
 /* Sleek custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

@@ -33,6 +33,7 @@ import { PracticeSetsView } from './components/PracticeSetsView';
 import { OsLabsHub } from './components/labs/OsLabsHub';
 import { AgentDrawer } from './components/AgentDrawer';
 import { CommandPalette } from './components/CommandPalette';
+import { OsBootSplash } from './components/OsBootSplash';
 import {
   buildRoutePath,
   parseRoute,
@@ -581,6 +582,9 @@ export default function App() {
           : 'bg-unacademy-light text-[#1E293B]'
       }`}
     >
+      {/* First-visit per-session Minimal OS Boot Splash */}
+      <OsBootSplash />
+
       {/* Crisp Sticky Top Header (fluid fit across 360px -> 2560px) */}
       <header className="sticky top-0 z-30 h-14 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#0B1120]/90 backdrop-blur-xl shadow-[0_1px_0_rgba(15,23,42,0.03)] dark:shadow-[0_1px_0_rgba(255,255,255,0.04)]">
         <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-5 min-w-0">
