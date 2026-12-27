@@ -796,53 +796,24 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
 
       {/* Main Classroom Grid: Split View (2-col) vs Focus View (1-col with playlist underneath) */}
       <div
-        className={`grid grid-cols-1 gap-6 items-start ${
-          cinemaMode ? '' : 'xl:grid-cols-[1fr_390px]'
+        className={`grid grid-cols-1 gap-4 xl:gap-5 items-start ${
+          cinemaMode ? '' : 'lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px]'
         }`}
       >
         {/* LEFT / PRIMARY COLUMN: VIDEO THEATRE OR SELF-STUDY BANNER + ACTIVE LESSON CARD + TABS */}
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-4">
           {activeLecture ? (
             <>
-              {/* Video Theatre Card */}
+              {/* Video Theatre Card — viewport-height capped so full video + controls fit cleanly on every laptop */}
               <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-md">
-                {/* Sleek Video Theatre Top Bar */}
-                <div className="flex items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/95 px-4 py-2 text-xs text-slate-300">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {typeof activeLecture.courseLecNumber === 'number' ? (
-                      <span className="rounded-md bg-[#08BD80]/20 border border-[#08BD80]/40 px-2 py-0.5 font-mono text-[11px] font-extrabold text-emerald-300 shrink-0">
-                        Lec {String(activeLecture.courseLecNumber).padStart(3, '0')} / {maxCourseLec}
-                      </span>
-                    ) : (
-                      <span className="rounded-md bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 font-mono text-[11px] font-extrabold text-amber-300 shrink-0">
-                        Lesson {safeLectureIdx + 1} / {totalLecturesInMod}
-                      </span>
-                    )}
-                    <span className="truncate font-semibold text-slate-200">
-                      {activeLecture.title}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => setCinemaMode((c) => !c)}
-                    className="hidden xl:inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-200 transition"
-                  >
-                    {cinemaMode ? (
-                      <>
-                        <Columns2 className="h-3 w-3 text-[#08BD80]" />
-                        Split View
-                      </>
-                    ) : (
-                      <>
-                        <Maximize2 className="h-3 w-3 text-[#08BD80]" />
-                        Focus View
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* 16:9 Player */}
-                <div className="relative aspect-video w-full bg-slate-950">
+                {/* Compact 16:9 Player bounded to fit cleanly above the fold */}
+                <div
+                  className={`relative w-full bg-slate-950 flex items-center justify-center ${
+                    cinemaMode
+                      ? 'aspect-video max-h-[calc(100vh-11rem)]'
+                      : 'aspect-video max-h-[calc(100vh-14.5rem)]'
+                  }`}
+                >
                   {isPlaying ? (
                     <iframe
                       key={activeLecture.id}
@@ -1923,12 +1894,12 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
         <aside
           ref={rightSidebarRef}
           className={`${
-            cinemaMode ? 'max-h-[75vh]' : 'xl:sticky xl:top-20 xl:max-h-[calc(100vh-10.5rem)] max-h-[82vh]'
-          } flex flex-col scroll-mt-20 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_2px_10px_rgba(15,23,42,0.04)] overflow-hidden`}
+            cinemaMode ? 'max-h-[75vh]' : 'lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-9.25rem)] max-h-[82vh]'
+          } flex flex-col scroll-mt-16 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_2px_10px_rgba(15,23,42,0.04)] overflow-hidden`}
         >
           {/* Top-Level Right Panel Switcher: Playlist | Lecture Quiz (3 Qs) */}
           {activeLecture && (
-            <div className="shrink-0 border-b border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5">
+            <div className="shrink-0 border-b border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
               <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1">
                 <button
                   type="button"
@@ -1988,7 +1959,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
           ) : (
             <>
           {/* Dual Playlist Mode Switcher: By Module | Lec 1–111 (All) */}
-          <div className="shrink-0 border-b border-slate-200/90 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/60 p-3.5 space-y-3">
+          <div className="shrink-0 border-b border-slate-200/90 dark:border-slate-800 bg-[#F7F9FB] dark:bg-slate-950/60 p-2.5 space-y-2">
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 p-1">
               <button
                 onClick={() => setPlaylistMode('module')}

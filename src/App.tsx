@@ -272,20 +272,20 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen transition-colors ${
+      className={`min-h-screen overflow-x-clip transition-colors ${
         darkMode
           ? 'bg-unacademy-dark text-slate-100'
           : 'bg-unacademy-light text-[#1E293B]'
       }`}
     >
-      {/* Unacademy-style Crisp Sticky Top Header */}
-      <header className="sticky top-0 z-30 h-16 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6">
+      {/* Unacademy-style Crisp Sticky Top Header (fluid fit across 360px -> 2560px) */}
+      <header className="sticky top-0 z-30 h-14 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
+        <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-5 min-w-0">
           {/* Left: Mobile Trigger + Brand */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded-xl p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
+              className="rounded-xl p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -293,24 +293,24 @@ export default function App() {
 
             <button
               onClick={() => handleNavigateView('dashboard')}
-              className="flex items-center gap-2.5 text-left group"
+              className="flex items-center gap-2 text-left group"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#08BD80] text-white shadow-sm shadow-[#08BD80]/30 transition group-hover:bg-[#06A46F]">
-                <Cpu className="h-5 w-5" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#08BD80] text-white shadow-sm shadow-[#08BD80]/30 transition group-hover:bg-[#06A46F]">
+                <Cpu className="h-4.5 w-4.5" />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-base font-extrabold tracking-tight text-[#1E293B] dark:text-white whitespace-nowrap">
+              <div className="flex items-center gap-1.5">
+                <span className="font-display text-sm sm:text-base font-extrabold tracking-tight text-[#1E293B] dark:text-white whitespace-nowrap">
                   OS Mastery
                 </span>
-                <span className="hidden sm:inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-[#047857] dark:text-emerald-300 whitespace-nowrap">
-                  EXAM PLUS BATCH
+                <span className="hidden xl:inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#047857] dark:text-emerald-300 whitespace-nowrap">
+                  EXAM
                 </span>
               </div>
             </button>
           </div>
 
           {/* Center: Clean Pill Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 p-1 shrink-0">
+          <nav className="hidden lg:flex items-center gap-0.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 p-1 shrink-0">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
@@ -318,7 +318,7 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => handleNavigateView(item.id)}
-                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-2.5 xl:px-3 py-1.5 text-xs font-bold transition ${
+                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                     active
                       ? 'bg-white dark:bg-slate-900 text-[#047857] dark:text-[#08BD80] shadow-xs ring-1 ring-emerald-500/25'
                       : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800'
@@ -331,32 +331,22 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right: Quick Progress Pill + Search Trigger + Theme Toggle + Ask a Doubt CTA */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => handleNavigateView('topic')}
-              title={`${watchedInCourse} of ${totalLectures} lectures completed (${watchedPctHeader}%)`}
-              className="hidden 2xl:inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-emerald-200/90 dark:border-emerald-500/30 bg-[#ECFDF5]/80 dark:bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-[#047857] dark:text-emerald-300 transition hover:border-[#08BD80]"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#08BD80]" />
-              <span className="font-mono">
-                {watchedInCourse} / {totalLectures}
-              </span>
-            </button>
-
+          {/* Right: Compact Search Trigger + Theme Toggle + Ask a Doubt CTA */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => setCmdOpen(true)}
-              className="hidden 2xl:inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800/80 px-3.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 transition hover:border-[#08BD80]/60 hover:text-slate-700 dark:hover:text-slate-200"
+              className="hidden xl:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800/80 px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 transition hover:border-[#08BD80]/60 hover:text-slate-700 dark:hover:text-slate-200"
+              title={`Search all ${totalLectures} lessons, numericals, and PYQs (Ctrl+K)`}
             >
               <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              <span>Search {totalLectures} lessons, PYQs...</span>
-              <kbd className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              <span>Search</span>
+              <kbd className="rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 py-0.2 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                 Ctrl K
               </kbd>
             </button>
             <button
               onClick={() => setCmdOpen(true)}
-              className="inline-flex 2xl:hidden items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 transition hover:border-[#08BD80]/60"
+              className="inline-flex xl:hidden items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 transition hover:border-[#08BD80]/60"
               title="Quick search (Ctrl+K)"
               aria-label="Quick search"
             >
@@ -378,7 +368,7 @@ export default function App() {
 
             <button
               onClick={() => setAgentOpen(true)}
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-[#08BD80] px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition hover:bg-[#06A46F]"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-[#08BD80] px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition hover:bg-[#06A46F]"
             >
               <MessageCircleQuestion className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Ask a Doubt</span>
@@ -485,7 +475,11 @@ export default function App() {
       )}
 
       {/* Main Airy Unacademy Content Container */}
-      <main className="mx-auto max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8">
+      <main
+        className={`mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-6 ${
+          activeView === 'topic' ? 'py-3.5' : 'py-5'
+        }`}
+      >
         {activeView === 'dashboard' && (
           <DashboardView
             modules={allModules}
