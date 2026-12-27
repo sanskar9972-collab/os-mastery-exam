@@ -173,7 +173,7 @@ export const LectureQuickQuizPanel: React.FC<LectureQuickQuizPanelProps> = ({
                 type="button"
                 onClick={handleRetry}
                 title="Reset Quick Check"
-                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-500/35 bg-white/90 dark:bg-slate-900/90 px-2 py-1 text-[11px] font-bold text-[#3C4852] dark:text-slate-200 transition hover:border-[#08BD80] hover:text-[#047857]"
+                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-500/35 bg-white/90 dark:bg-slate-900/90 px-2 py-1 text-[11px] font-bold text-[#3C4852] dark:text-slate-200 transition hover:border-[#08BD80] hover:text-[#047857] dark:hover:text-emerald-300"
               >
                 <RotateCcw className="h-3 w-3" />
                 {!compact && <span>Retry</span>}
@@ -332,7 +332,7 @@ export const LectureQuickQuizPanel: React.FC<LectureQuickQuizPanelProps> = ({
                             'border-rose-400 bg-rose-50 dark:bg-rose-500/20 text-rose-900 dark:text-rose-200 font-semibold';
                         } else {
                           btnStyle =
-                            'border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 opacity-70';
+                            'border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-slate-400 dark:text-slate-400 opacity-75';
                         }
                       }
 
@@ -529,7 +529,7 @@ export const LectureQuickQuizPanel: React.FC<LectureQuickQuizPanelProps> = ({
                       <button
                         type="button"
                         onClick={onJumpToModuleQuiz}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-300 dark:border-emerald-500/40 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-2 text-xs font-extrabold text-[#047857] dark:text-emerald-300 transition hover:bg-[#08BD80] hover:text-white"
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-300 dark:border-emerald-500/40 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-2 text-xs font-extrabold text-[#047857] dark:text-emerald-300 transition hover:bg-[#08BD80] hover:text-white dark:hover:bg-[#08BD80] dark:hover:text-white"
                       >
                         <Award className="h-3.5 w-3.5" />
                         Jump to Module Mastery Quiz ({moduleQuizCount ?? '10+'} Qs)

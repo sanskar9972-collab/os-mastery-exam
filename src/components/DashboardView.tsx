@@ -293,8 +293,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span>{totalQuizzes} Quiz Qs</span>
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#3C4852] dark:text-slate-200">
-                  <Briefcase className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-                  <span>{totalInterviewCount + totalExamCount} Exam &amp; Interview Qs</span>
+                  <Briefcase className="h-4 w-4 text-slate-500 dark:text-slate-300" />
+                  <span>{totalInterviewCount + totalExamCount}+ Exam &amp; Interview PROBLEMS</span>
                 </div>
               </div>
 
@@ -510,10 +510,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-800/80 px-3.5 py-2">
               <div className="font-mono text-base font-extrabold text-[#1E293B] dark:text-white">
-                {totalInterviewCount + totalExamCount}
+                {totalInterviewCount + totalExamCount}+
               </div>
-              <div className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 whitespace-nowrap">
-                Exam &amp; Interview Qs
+              <div className="text-[10px] font-bold text-[#64748B] dark:text-slate-300 whitespace-nowrap">
+                Exam &amp; Interview PROBLEMS
               </div>
             </div>
           </div>
@@ -834,13 +834,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400">
               <Briefcase className="h-5 w-5" />
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-sky-500" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-sky-500 dark:group-hover:text-sky-400" />
           </div>
           <div className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white">
-            {totalInterviewCount + totalExamCount} Q&amp;A Vault
+            PROBLEMS ({totalInterviewCount + totalExamCount}+)
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-[#64748B] dark:text-slate-400">
-            {totalInterviewCount} FAANG/Kernel interviews &amp; {totalExamCount} university exam questions with rubrics.
+          <p className="mt-1 text-xs leading-relaxed text-[#64748B] dark:text-slate-300">
+            {totalInterviewCount} FAANG/Kernel interviews &amp; {totalExamCount} university exam PROBLEMS with rubrics.
           </p>
         </button>
 

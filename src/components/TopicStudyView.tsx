@@ -64,6 +64,7 @@ interface TopicStudyViewProps {
   lectureQuizScores: Record<string, { correct: number; total: number }>;
   initialLectureId?: string;
   initialPlaylistMode?: PlaylistMode;
+  autoPlayOnInit?: boolean;
   onActiveLectureChange?: (topicId: TopicId, lectureId: string) => void;
   onToggleWatchedLecture: (lectureId: string) => void;
   onCompleteQuiz: (topicId: TopicId, scorePct: number, correct: number, total: number) => void;
@@ -272,6 +273,27 @@ function buildLectureCheckQuestions(
   }));
 }
 
+const PLAYLIST_MODE_STORAGE_KEY = 'osexam_playlist_mode';
+
+function loadSavedPlaylistMode(): PlaylistMode {
+  try {
+    const raw = localStorage.getItem(PLAYLIST_MODE_STORAGE_KEY);
+    if (raw === 'sequential' || raw === '"sequential"') return 'sequential';
+    if (raw === 'module' || raw === '"module"') return 'module';
+  } catch {
+    // storage unavailable
+  }
+  return 'module';
+}
+
+function savePlaylistMode(mode: PlaylistMode): void {
+  try {
+    localStorage.setItem(PLAYLIST_MODE_STORAGE_KEY, mode);
+  } catch {
+    // storage unavailable
+  }
+}
+
 export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   module,
   allModules,
@@ -282,6 +304,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   lectureQuizScores,
   initialLectureId,
   initialPlaylistMode,
+  autoPlayOnInit = false,
   onActiveLectureChange,
   onToggleWatchedLecture,
   onCompleteQuiz,
@@ -304,8 +327,14 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   const [activeLectureIdx, setActiveLectureIdx] = useState<number>(() =>
     resolveLectureIndex(module, initialLectureId)
   );
-  const [isPlaying, setIsPlaying] = useState<boolean>(Boolean(initialLectureId));
-  const [playlistMode, setPlaylistMode] = useState<PlaylistMode>(initialPlaylistMode ?? 'module');
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => Boolean(autoPlayOnInit));
+  const [playlistMode, setPlaylistMode] = useState<PlaylistMode>(() => {
+    if (initialPlaylistMode) {
+      savePlaylistMode(initialPlaylistMode);
+      return initialPlaylistMode;
+    }
+    return loadSavedPlaylistMode();
+  });
   const [playlistFilter, setPlaylistFilter] = useState<PlaylistFilter>('all');
   const [playlistSearch, setPlaylistSearch] = useState<string>('');
   const [cinemaMode, setCinemaMode] = useState<boolean>(false);
@@ -317,12 +346,15 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   const [belowTab, setBelowTab] = useState<BelowTab>('notes');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [expandedQIds, setExpandedQIds] = useState<Record<string, boolean>>({});
+  const [pendingInternalNavKey, setPendingInternalNavKey] = useState<string | null>(null);
+  const [externalSyncedKey, setExternalSyncedKey] = useState<string | null>(null);
+  const lastReportedRef = useRef<string | null>(null);
   const tabsSectionRef = useRef<HTMLDivElement>(null);
   const playlistScrollRef = useRef<HTMLDivElement>(null);
   const rightSidebarRef = useRef<HTMLElement>(null);
   const moduleQuizRef = useRef<HTMLDivElement>(null);
 
-  // Sync when module or explicit deep-link initialLectureId changes
+  // Sync when module or explicit deep-link initialLectureId changes (Classroom resume, Browser Back/Forward, etc.)
   const [prevModId, setPrevModId] = useState<TopicId>(module.id);
   const [prevInitialLecId, setPrevInitialLecId] = useState<string | undefined>(initialLectureId);
   const [prevInitialMode, setPrevInitialMode] = useState<PlaylistMode | undefined>(initialPlaylistMode);
@@ -331,17 +363,39 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
     const moduleChanged = prevModId !== module.id;
     setPrevModId(module.id);
     setPrevInitialLecId(initialLectureId);
+
     const nextIdx = resolveLectureIndex(module, initialLectureId);
-    setActiveLectureIdx(nextIdx);
-    setIsPlaying(Boolean(initialLectureId));
-    setRightPanelMode('playlist');
-    setShowLectureQuizInTab(true);
-    setShowFullModuleNotes(false);
-    if (moduleChanged) {
-      setModuleQuizAutoLoaded(false);
-      setShowFullModuleQuiz(true);
-      if (belowTab === 'lab' && !module.relatedLabId) {
-        setBelowTab('notes');
+    const nextLecId = module.lectures[nextIdx]?.id;
+    const currentLecId = !moduleChanged ? module.lectures[activeLectureIdx]?.id : undefined;
+    const alreadyOnTarget =
+      !moduleChanged && Boolean(initialLectureId) && currentLecId === initialLectureId;
+
+    if (!alreadyOnTarget) {
+      const targetKey = `${module.id}::${nextLecId ?? ''}`;
+      const wasInternalCrossModNav =
+        pendingInternalNavKey !== null && pendingInternalNavKey === targetKey;
+      if (pendingInternalNavKey !== null) {
+        setPendingInternalNavKey(null);
+      }
+
+      setActiveLectureIdx(nextIdx);
+      setIsPlaying(wasInternalCrossModNav ? true : Boolean(autoPlayOnInit));
+      setRightPanelMode('playlist');
+      setShowLectureQuizInTab(true);
+      setShowFullModuleNotes(false);
+
+      if (!wasInternalCrossModNav && initialLectureId && nextLecId) {
+        setExternalSyncedKey(targetKey);
+      } else {
+        setExternalSyncedKey(null);
+      }
+
+      if (moduleChanged) {
+        setModuleQuizAutoLoaded(false);
+        setShowFullModuleQuiz(true);
+        if (belowTab === 'lab' && !module.relatedLabId) {
+          setBelowTab('notes');
+        }
       }
     }
   }
@@ -352,6 +406,11 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
       setPlaylistMode(initialPlaylistMode);
     }
   }
+
+  // Persist playlistMode ('module' | 'sequential') across navigation and reloads
+  useEffect(() => {
+    savePlaylistMode(playlistMode);
+  }, [playlistMode]);
 
   // Global sequential list: all lectures with courseLecNumber sorted strictly 1 -> 111
   const allSequentialLectures = useMemo<GlobalLectureEntry[]>(() => {
@@ -402,30 +461,34 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
   const safeLectureIdx = Math.min(activeLectureIdx, Math.max(0, totalLecturesInMod - 1));
   const activeLecture = totalLecturesInMod > 0 ? module.lectures[safeLectureIdx] : undefined;
 
-  // Report active lecture upward to App.tsx for Continue Watching persistence
+  // Report active lecture upward to App.tsx only when it actually changes to a different lecture ID
+  // (avoids duplicate history push loops on re-renders or Back/Forward popstate syncs)
   useEffect(() => {
-    if (activeLecture && onActiveLectureChange) {
-      onActiveLectureChange(module.id, activeLecture.id);
+    if (!activeLecture) return;
+    const key = `${module.id}::${activeLecture.id}`;
+    if (externalSyncedKey === key) {
+      lastReportedRef.current = key;
+      setExternalSyncedKey(null);
+      return;
     }
-  }, [module.id, activeLecture, onActiveLectureChange]);
+    if (lastReportedRef.current === key) return;
+    lastReportedRef.current = key;
+    onActiveLectureChange?.(module.id, activeLecture.id);
+  }, [module.id, activeLecture?.id, externalSyncedKey, onActiveLectureChange]);
 
-  // Keep active item softly visible inside playlist scroll container without jumping page scroll
+  // Keep active lecture cleanly scrolled into view inside the right-hand playlist
   useEffect(() => {
+    if (rightPanelMode !== 'playlist' || !activeLecture) return;
     const container = playlistScrollRef.current;
-    if (!container || !activeLecture) return;
-    const activeEl = container.querySelector<HTMLElement>('[data-active-lecture="true"]');
-    if (!activeEl) return;
-    const top = activeEl.offsetTop;
-    const bottom = top + activeEl.offsetHeight;
-    if (top < container.scrollTop) {
-      container.scrollTo({ top: Math.max(0, top - 12), behavior: 'smooth' });
-    } else if (bottom > container.scrollTop + container.clientHeight) {
-      container.scrollTo({
-        top: Math.max(0, bottom - container.clientHeight + 12),
-        behavior: 'smooth',
-      });
-    }
-  }, [activeLecture?.id, playlistMode]);
+    if (!container) return;
+    const frameId = requestAnimationFrame(() => {
+      const activeEl = container.querySelector<HTMLElement>('[data-active-lecture="true"]');
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [activeLecture?.id, playlistMode, rightPanelMode]);
 
   const topicInterviews = useMemo(
     () => interviewQuestions.filter((q) => q.topicId === module.id),
@@ -538,6 +601,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
       setActiveLectureIdx(entry.indexInModule);
       setIsPlaying(true);
     } else {
+      setPendingInternalNavKey(`${entry.topicId}::${entry.lecture.id}`);
       onSelectTopic(entry.topicId, entry.lecture.id);
     }
   };
@@ -551,6 +615,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
         setActiveLectureIdx(prevSequentialEntry.indexInModule);
         setIsPlaying(true);
       } else {
+        setPendingInternalNavKey(`${prevSequentialEntry.topicId}::${prevSequentialEntry.lecture.id}`);
         onSelectTopic(prevSequentialEntry.topicId, prevSequentialEntry.lecture.id);
       }
       return;
@@ -560,6 +625,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
       setActiveLectureIdx(safeLectureIdx - 1);
       setIsPlaying(true);
     } else if (prevModule) {
+      setPendingInternalNavKey(`${prevModule.id}::${prevModule.lectures[0]?.id ?? ''}`);
       onSelectTopic(prevModule.id);
     }
   }, [playlistMode, prevSequentialEntry, module.id, safeLectureIdx, prevModule, onSelectTopic]);
@@ -573,6 +639,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
         setActiveLectureIdx(nextSequentialEntry.indexInModule);
         setIsPlaying(true);
       } else {
+        setPendingInternalNavKey(`${nextSequentialEntry.topicId}::${nextSequentialEntry.lecture.id}`);
         onSelectTopic(nextSequentialEntry.topicId, nextSequentialEntry.lecture.id);
       }
       return;
@@ -582,6 +649,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
       setActiveLectureIdx(safeLectureIdx + 1);
       setIsPlaying(true);
     } else if (nextModule) {
+      setPendingInternalNavKey(`${nextModule.id}::${nextModule.lectures[0]?.id ?? ''}`);
       onSelectTopic(nextModule.id);
     }
   }, [
@@ -1995,7 +2063,11 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                   className="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-[#1E293B] dark:text-white outline-none focus:border-[#08BD80] cursor-pointer"
                 >
                   {allModules.map((m) => (
-                    <option key={m.id} value={m.id}>
+                    <option
+                      key={m.id}
+                      value={m.id}
+                      className="bg-white dark:bg-slate-900 text-[#1E293B] dark:text-white"
+                    >
                       M{String(m.moduleNumber).padStart(2, '0')}: {m.shortTitle} ({m.lectures.length})
                     </option>
                   ))}
@@ -2086,7 +2158,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap ${
                   playlistFilter === 'ezcse'
                     ? 'bg-[#047857] text-white shadow-xs'
-                    : 'border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5]/70 dark:bg-emerald-500/10 text-[#047857] dark:text-emerald-300 hover:bg-emerald-100/70'
+                    : 'border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5]/70 dark:bg-emerald-500/10 text-[#047857] dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-500/20'
                 }`}
                 title="EZCSE Course Lectures (Lec 1–111)"
               >
@@ -2097,7 +2169,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                 className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap ${
                   playlistFilter === 'practice'
                     ? 'bg-amber-500 text-white shadow-xs'
-                    : 'border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-100/80'
+                    : 'border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-100/80 dark:hover:bg-amber-500/20'
                 }`}
                 title="Practice & Numerical Problem-Solving Sessions"
               >
@@ -2231,7 +2303,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                       setPlaylistMode('sequential');
                       setPlaylistFilter('all');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3.5 py-2 text-xs font-extrabold text-[#047857] dark:text-emerald-300 hover:bg-[#08BD80] hover:text-white transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3.5 py-2 text-xs font-extrabold text-[#047857] dark:text-emerald-300 hover:bg-[#08BD80] hover:text-white dark:hover:bg-[#08BD80] dark:hover:text-white transition"
                   >
                     <ListOrdered className="h-3.5 w-3.5" />
                     Browse Lec 1–{maxCourseLec}

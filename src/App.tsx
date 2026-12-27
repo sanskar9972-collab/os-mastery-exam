@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Cpu,
   LayoutDashboard,
@@ -15,7 +15,7 @@ import {
   PlayCircle,
   MessageCircleQuestion,
 } from 'lucide-react';
-import type { AgentContext, TopicId } from './types/os';
+import type { AgentContext, OsTopicModule, TopicId } from './types/os';
 import { MODULES_PART_1 } from './data/modulesPart1';
 import { MODULES_PART_2 } from './data/modulesPart2';
 import { INTERVIEW_QUESTIONS, COLLEGE_EXAM_QUESTIONS } from './data/questionBank';
@@ -33,8 +33,25 @@ import { PracticeSetsView } from './components/PracticeSetsView';
 import { OsLabsHub } from './components/labs/OsLabsHub';
 import { AgentDrawer } from './components/AgentDrawer';
 import { CommandPalette } from './components/CommandPalette';
+import {
+  buildRoutePath,
+  parseRoute,
+  pushRoute,
+  type AppRoute,
+  type LabId,
+} from './utils/router';
 
 type MainView = 'dashboard' | 'topic' | 'vault' | 'practice' | 'labs' | 'agent';
+
+const THEME_STORAGE_KEY = 'osexam_theme_v3';
+const LAST_LECTURE_STORAGE_KEY = 'osexam_last_lecture';
+const DEFAULT_TOPIC_ID: TopicId = 'os-overview-interrupts';
+const DEFAULT_LECTURE_ID = 'ezcse-lec-1';
+
+const ALL_MODULES: OsTopicModule[] = [...MODULES_PART_1, ...MODULES_PART_2].sort(
+  (a, b) => a.moduleNumber - b.moduleNumber
+);
+const VALID_TOPIC_IDS: TopicId[] = ALL_MODULES.map((m) => m.id);
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -45,33 +62,160 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
+function getDefaultLectureTarget(): { topicId: TopicId; lectureId: string } {
+  const firstMod = ALL_MODULES.find((m) => m.id === DEFAULT_TOPIC_ID) ?? ALL_MODULES[0];
+  const firstLec =
+    firstMod?.lectures.find((l) => l.id === DEFAULT_LECTURE_ID) ?? firstMod?.lectures[0];
+  return {
+    topicId: firstMod?.id ?? DEFAULT_TOPIC_ID,
+    lectureId: firstLec?.id ?? DEFAULT_LECTURE_ID,
+  };
+}
+
+function resolveValidLastLecture(
+  candidate: { topicId: TopicId; lectureId: string } | null
+): { topicId: TopicId; lectureId: string } | null {
+  if (!candidate) return null;
+  const mod = ALL_MODULES.find((m) => m.id === candidate.topicId);
+  if (!mod) return null;
+  const lec = mod.lectures.find((l) => l.id === candidate.lectureId);
+  if (!lec) return null;
+  return { topicId: mod.id, lectureId: lec.id };
+}
+
+function resolveLectureForTopic(topicId: TopicId, lectureId?: string): { topicId: TopicId; lectureId: string } {
+  const mod = ALL_MODULES.find((m) => m.id === topicId) ?? ALL_MODULES[0];
+  if (lectureId && mod.lectures.some((l) => l.id === lectureId)) {
+    return { topicId: mod.id, lectureId };
+  }
+  return {
+    topicId: mod.id,
+    lectureId: mod.lectures[0]?.id ?? DEFAULT_LECTURE_ID,
+  };
+}
+
+function getPageTitle(view: MainView): string {
+  switch (view) {
+    case 'dashboard':
+      return 'OS Mastery — Complete Operating Systems Course';
+    case 'topic':
+      return 'OS Mastery — Classroom';
+    case 'practice':
+      return 'OS Mastery — Practice Sets';
+    case 'vault':
+      return 'OS Mastery — PROBLEMS';
+    case 'labs':
+      return 'OS Mastery — OS Labs';
+    case 'agent':
+      return 'OS Mastery — Doubt Agent';
+  }
+}
+
 export default function App() {
-  const allModules = useMemo(
-    () => [...MODULES_PART_1, ...MODULES_PART_2].sort((a, b) => a.moduleNumber - b.moduleNumber),
-    []
-  );
+  const allModules = ALL_MODULES;
 
   const totalLectures = useMemo(
     () => allModules.reduce((sum, m) => sum + m.lectures.length, 0),
     [allModules]
   );
 
-  // Light-first Unacademy default on first visit
-  const [darkMode, setDarkMode] = useState<boolean>(() => loadJson('osexam_theme_v2', false));
-  const [activeView, setActiveView] = useState<MainView>('dashboard');
-  const [activeTopicId, setActiveTopicId] = useState<TopicId>('os-overview-interrupts');
-  const [requestedLectureId, setRequestedLectureId] = useState<string | undefined>(undefined);
-  const [requestedPlaylistMode, setRequestedPlaylistMode] = useState<'module' | 'sequential' | undefined>(undefined);
-  const [activeLabId, setActiveLabId] = useState<'cpu' | 'banker' | 'memory' | 'disk' | 'distributed'>('cpu');
+  // Persistent last watched lecture (loaded before initial route hydration)
+  const [lastLecture, setLastLecture] = useState<{ topicId: TopicId; lectureId: string } | null>(() =>
+    resolveValidLastLecture(
+      loadJson<{ topicId: TopicId; lectureId: string } | null>(LAST_LECTURE_STORAGE_KEY, null)
+    )
+  );
+
+  // Hydrate initial route synchronously from window.location.pathname
+  const initialHydration = useMemo(() => {
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const parsed = parseRoute(pathname, VALID_TOPIC_IDS);
+    const savedLast = resolveValidLastLecture(
+      loadJson<{ topicId: TopicId; lectureId: string } | null>(LAST_LECTURE_STORAGE_KEY, null)
+    );
+    const resumeTarget = savedLast ?? getDefaultLectureTarget();
+
+    if (parsed.view === 'topic') {
+      const target = parsed.topicId
+        ? resolveLectureForTopic(parsed.topicId, parsed.lectureId)
+        : resumeTarget;
+      return {
+        view: 'topic' as MainView,
+        topicId: target.topicId,
+        lectureId: target.lectureId,
+        paperId: undefined as string | undefined,
+        setId: undefined as string | undefined,
+        labId: 'cpu' as LabId,
+        canonicalRoute: {
+          view: 'topic',
+          topicId: target.topicId,
+          lectureId: target.lectureId,
+        } as AppRoute,
+      };
+    }
+
+    if (parsed.view === 'practice') {
+      return {
+        view: 'practice' as MainView,
+        topicId: resumeTarget.topicId,
+        lectureId: resumeTarget.lectureId,
+        paperId: parsed.paperId,
+        setId: parsed.setId,
+        labId: 'cpu' as LabId,
+        canonicalRoute: parsed as AppRoute,
+      };
+    }
+
+    if (parsed.view === 'labs') {
+      return {
+        view: 'labs' as MainView,
+        topicId: resumeTarget.topicId,
+        lectureId: resumeTarget.lectureId,
+        paperId: undefined as string | undefined,
+        setId: undefined as string | undefined,
+        labId: parsed.labId ?? ('cpu' as LabId),
+        canonicalRoute: parsed as AppRoute,
+      };
+    }
+
+    return {
+      view: parsed.view as MainView,
+      topicId: resumeTarget.topicId,
+      lectureId: resumeTarget.lectureId,
+      paperId: undefined as string | undefined,
+      setId: undefined as string | undefined,
+      labId: 'cpu' as LabId,
+      canonicalRoute: parsed as AppRoute,
+    };
+  }, []);
+
+  // Dark-first default for all new visitors
+  const [darkMode, setDarkMode] = useState<boolean>(() => loadJson(THEME_STORAGE_KEY, true));
+  const [activeView, setActiveView] = useState<MainView>(initialHydration.view);
+  const [activeTopicId, setActiveTopicId] = useState<TopicId>(initialHydration.topicId);
+  const [requestedLectureId, setRequestedLectureId] = useState<string | undefined>(
+    initialHydration.lectureId
+  );
+  const [requestedPlaylistMode, setRequestedPlaylistMode] = useState<'module' | 'sequential' | undefined>(
+    undefined
+  );
+  const [autoPlayLecture, setAutoPlayLecture] = useState<boolean>(false);
+  const [classroomKey, setClassroomKey] = useState<number>(0);
+  const [activePaperId, setActivePaperId] = useState<string | undefined>(initialHydration.paperId);
+  const [activeSetId, setActiveSetId] = useState<string | undefined>(initialHydration.setId);
+  const [activeLabId, setActiveLabId] = useState<LabId>(initialHydration.labId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [externalPrompt, setExternalPrompt] = useState<{ text: string; id: number } | null>(null);
 
+  const activeViewRef = useRef<MainView>(activeView);
+  activeViewRef.current = activeView;
+  const lastLectureRef = useRef<{ topicId: TopicId; lectureId: string } | null>(lastLecture);
+  lastLectureRef.current = lastLecture;
+  const isPopstateSyncRef = useRef<boolean>(false);
+
   // Persistent student progress
-  const [lastLecture, setLastLecture] = useState<{ topicId: TopicId; lectureId: string } | null>(() =>
-    loadJson<{ topicId: TopicId; lectureId: string } | null>('osexam_last_lecture', null)
-  );
   const [watchedLectureIds, setWatchedLectureIds] = useState<string[]>(() =>
     loadJson('osexam_watched_lectures', [])
   );
@@ -88,19 +232,75 @@ export default function App() {
     loadJson('osexam_bookmarked_qs', [])
   );
 
+  // Normalize initial URL cleanly (e.g. /classroom -> /classroom/:topicId/:lectureId, /vault -> /problems, unknown -> /)
+  useEffect(() => {
+    const targetPath = buildRoutePath(initialHydration.canonicalRoute);
+    if (window.location.pathname !== targetPath) {
+      pushRoute(initialHydration.canonicalRoute, true);
+    }
+  }, [initialHydration]);
+
+  // Update document.title cleanly per page
+  useEffect(() => {
+    document.title = getPageTitle(activeView);
+  }, [activeView]);
+
+  // Listen to Browser Back ← / Forward → (popstate)
+  useEffect(() => {
+    const handlePopState = () => {
+      isPopstateSyncRef.current = true;
+      const route = parseRoute(window.location.pathname, VALID_TOPIC_IDS);
+      setMobileMenuOpen(false);
+      setAutoPlayLecture(false);
+
+      if (route.view === 'topic') {
+        const resumeTarget =
+          resolveValidLastLecture(lastLectureRef.current) ?? getDefaultLectureTarget();
+        const target = route.topicId
+          ? resolveLectureForTopic(route.topicId, route.lectureId)
+          : resumeTarget;
+        setActiveTopicId(target.topicId);
+        setRequestedLectureId(target.lectureId);
+        setRequestedPlaylistMode(undefined);
+        setClassroomKey((k) => k + 1);
+        setActiveView('topic');
+      } else if (route.view === 'practice') {
+        setActivePaperId(route.paperId);
+        setActiveSetId(route.setId);
+        setActiveView('practice');
+      } else if (route.view === 'labs') {
+        setActiveLabId(route.labId ?? 'cpu');
+        setActiveView('labs');
+      } else {
+        setActiveView(route.view);
+      }
+
+      queueMicrotask(() => {
+        isPopstateSyncRef.current = false;
+      });
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) root.classList.add('dark');
     else root.classList.remove('dark');
-    localStorage.setItem('osexam_theme_v2', JSON.stringify(darkMode));
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(darkMode));
+    } catch {
+      // storage unavailable
+    }
   }, [darkMode]);
 
   useEffect(() => {
     try {
       if (lastLecture) {
-        localStorage.setItem('osexam_last_lecture', JSON.stringify(lastLecture));
+        localStorage.setItem(LAST_LECTURE_STORAGE_KEY, JSON.stringify(lastLecture));
       } else {
-        localStorage.removeItem('osexam_last_lecture');
+        localStorage.removeItem(LAST_LECTURE_STORAGE_KEY);
       }
     } catch {
       // storage unavailable
@@ -150,13 +350,16 @@ export default function App() {
   );
 
   const handleSelectTopic = (topicId: TopicId, lectureId?: string) => {
-    setActiveTopicId(topicId);
-    setRequestedLectureId(lectureId);
+    const resolved = resolveLectureForTopic(topicId, lectureId);
+    setActiveTopicId(resolved.topicId);
+    setRequestedLectureId(resolved.lectureId);
     if (!lectureId) {
       setRequestedPlaylistMode(undefined);
     }
+    setAutoPlayLecture(false);
     setActiveView('topic');
     setMobileMenuOpen(false);
+    pushRoute({ view: 'topic', topicId: resolved.topicId, lectureId: resolved.lectureId });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -165,34 +368,107 @@ export default function App() {
     lectureId: string,
     playlistMode?: 'module' | 'sequential'
   ) => {
-    setActiveTopicId(topicId);
-    setRequestedLectureId(lectureId);
+    const resolved = resolveLectureForTopic(topicId, lectureId);
+    setActiveTopicId(resolved.topicId);
+    setRequestedLectureId(resolved.lectureId);
     setRequestedPlaylistMode(playlistMode);
+    setAutoPlayLecture(true);
     setActiveView('topic');
     setMobileMenuOpen(false);
+    pushRoute({ view: 'topic', topicId: resolved.topicId, lectureId: resolved.lectureId });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleActiveLectureChange = useCallback((topicId: TopicId, lectureId: string) => {
+    const nextLecture = { topicId, lectureId };
+    try {
+      localStorage.setItem(LAST_LECTURE_STORAGE_KEY, JSON.stringify(nextLecture));
+    } catch {
+      // storage unavailable
+    }
     setLastLecture((prev) =>
-      prev && prev.topicId === topicId && prev.lectureId === lectureId
-        ? prev
-        : { topicId, lectureId }
+      prev && prev.topicId === topicId && prev.lectureId === lectureId ? prev : nextLecture
     );
+    if (activeViewRef.current === 'topic') {
+      pushRoute({ view: 'topic', topicId, lectureId }, isPopstateSyncRef.current);
+    }
   }, []);
 
   const handleNavigateView = (view: MainView) => {
-    setActiveView(view);
     setMobileMenuOpen(false);
+
+    if (view === 'topic') {
+      const target = resolveValidLastLecture(lastLecture) ?? getDefaultLectureTarget();
+      setActiveTopicId(target.topicId);
+      setRequestedLectureId(target.lectureId);
+      setRequestedPlaylistMode(undefined);
+      setAutoPlayLecture(false);
+      setActiveView('topic');
+      pushRoute({ view: 'topic', topicId: target.topicId, lectureId: target.lectureId });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (view === 'practice') {
+      setActivePaperId(undefined);
+      setActiveSetId(undefined);
+      setActiveView('practice');
+      pushRoute({ view: 'practice' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (view === 'labs') {
+      setActiveView('labs');
+      pushRoute({ view: 'labs', labId: activeLabId });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    setAutoPlayLecture(false);
+    setActiveView(view);
+    if (view === 'dashboard') {
+      pushRoute({ view: 'dashboard' });
+    } else if (view === 'vault') {
+      pushRoute({ view: 'vault' });
+    } else if (view === 'agent') {
+      pushRoute({ view: 'agent' });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenLab = (labId: 'cpu' | 'banker' | 'memory' | 'disk' | 'distributed') => {
+  const handleRoutePaperChange = useCallback((paperId?: string | null) => {
+    const normalized = paperId || undefined;
+    setActivePaperId(normalized);
+    setActiveSetId(undefined);
+    if (activeViewRef.current === 'practice') {
+      pushRoute(normalized ? { view: 'practice', paperId: normalized } : { view: 'practice' });
+    }
+  }, []);
+
+  const handleRouteSetChange = useCallback((setId?: string | null) => {
+    const normalized = setId || undefined;
+    setActiveSetId(normalized);
+    setActivePaperId(undefined);
+    if (activeViewRef.current === 'practice') {
+      pushRoute(normalized ? { view: 'practice', setId: normalized } : { view: 'practice' });
+    }
+  }, []);
+
+  const handleOpenLab = (labId: LabId) => {
     setActiveLabId(labId);
     setActiveView('labs');
     setMobileMenuOpen(false);
+    pushRoute({ view: 'labs', labId });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleLabChange = useCallback((labId: LabId) => {
+    setActiveLabId(labId);
+    if (activeViewRef.current === 'labs') {
+      pushRoute({ view: 'labs', labId });
+    }
+  }, []);
 
   const handleAskAgent = (prompt: string) => {
     setExternalPrompt({ text: prompt, id: Date.now() });
@@ -250,22 +526,11 @@ export default function App() {
 
   const masteredCount = allModules.filter((m) => (quizScores[m.id] ?? 0) >= 75).length;
 
-  const watchedInCourse = useMemo(
-    () =>
-      allModules.reduce(
-        (sum, m) => sum + m.lectures.filter((l) => watchedLectureIds.includes(l.id)).length,
-        0
-      ),
-    [allModules, watchedLectureIds]
-  );
-
-  const watchedPctHeader = Math.round((watchedInCourse / Math.max(1, totalLectures)) * 100);
-
   const navItems: Array<{ id: MainView; label: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'dashboard', label: 'Batch Home', icon: LayoutDashboard },
     { id: 'topic', label: 'Classroom', icon: PlayCircle },
     { id: 'practice', label: 'Practice Sets', icon: FileText },
-    { id: 'vault', label: 'Q&A Vault', icon: Briefcase },
+    { id: 'vault', label: 'PROBLEMS', icon: Briefcase },
     { id: 'labs', label: 'OS Labs', icon: FlaskConical },
     { id: 'agent', label: 'Doubt Agent', icon: Sparkles },
   ];
@@ -499,6 +764,7 @@ export default function App() {
 
         {activeView === 'topic' && activeModule && (
           <TopicStudyView
+            key={classroomKey}
             module={activeModule}
             allModules={allModules}
             interviewQuestions={INTERVIEW_QUESTIONS}
@@ -508,6 +774,7 @@ export default function App() {
             lectureQuizScores={lectureQuizScores}
             initialLectureId={requestedLectureId}
             initialPlaylistMode={requestedPlaylistMode}
+            autoPlayOnInit={autoPlayLecture}
             onActiveLectureChange={handleActiveLectureChange}
             onToggleWatchedLecture={handleToggleWatchedLecture}
             onCompleteQuiz={handleCompleteQuiz}
@@ -541,13 +808,21 @@ export default function App() {
             drivePapers={DRIVE_PAPERS}
             practiceSets={PRACTICE_SETS}
             modules={allModules}
+            routePaperId={activePaperId}
+            routeSetId={activeSetId}
+            onRoutePaperChange={handleRoutePaperChange}
+            onRouteSetChange={handleRouteSetChange}
             onAskAgent={handleAskAgent}
             onSelectTopic={handleSelectTopic}
           />
         )}
 
         {activeView === 'labs' && (
-          <OsLabsHub initialLabId={activeLabId} onAskAgent={handleAskAgent} />
+          <OsLabsHub
+            initialLabId={activeLabId}
+            onLabChange={handleLabChange}
+            onAskAgent={handleAskAgent}
+          />
         )}
 
         {activeView === 'agent' && (

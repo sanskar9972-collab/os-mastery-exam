@@ -8,7 +8,7 @@ An interactive, Unacademy-style web platform for mastering Operating Systems for
 - **483 Interactive MCQs:**
   - **333 Per-Lecture Quick Checks** (3 targeted MCQs per lecture popping up right beside the video when you click **Mark Lesson Completed**).
   - **150 End-of-Module Mastery Quizzes** (10–15 questions per module, auto-loading when you finish all lectures in a module).
-- **4 Timed Exam Practice Sets & 100-Question Q&A Vault:** 48 technical interview questions + 52 university exam problems with rubrics, hints, and worked solutions.
+- **4 Timed Exam Practice Sets & 100-Question PROBLEMS Bank:** 48 technical interview questions + 52 university exam problems with rubrics, hints, and worked solutions.
 - **5 Interactive OS Algorithm Simulators:** CPU Scheduling Gantt, Banker's Deadlock Safety Checker, Page Replacement & TLB EAT Calculator, Disk Head Scheduling Plotter, and Distributed Clocks & Leader Election.
 - **Inbuilt Doubt-Clearing OS Tutor Agent:** Instant offline Built-in OS Expert Mode (live numerical solvers + Lecture 1–111 lookup) plus optional Live Gemini 3.5 Flash-Lite mode (BYOK stored strictly in browser `localStorage`).
 

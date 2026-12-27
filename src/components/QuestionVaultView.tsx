@@ -101,15 +101,15 @@ export const QuestionVaultView: React.FC<QuestionVaultViewProps> = ({
       <div className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-[#047857] dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-1 text-xs font-extrabold tracking-wide text-[#047857] dark:text-emerald-300">
               <Briefcase className="h-3.5 w-3.5 text-[#08BD80]" />
-              Interview &amp; University Exam Vault
+              PROBLEMS · INTERVIEW &amp; UNIVERSITY EXAM
             </span>
             <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-[#1E293B] dark:text-white">
-              {interviewQuestions.length + examQuestions.length}+ Curated Questions with Model Answers
+              {interviewQuestions.length + examQuestions.length}+ Curated OS PROBLEMS with Model Answers
             </h1>
-            <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
-              Master FAANG &amp; Systems Engineering interviews alongside University EXAM Mid-Sem, End-Sem, and Kernel Lab questions.
+            <p className="mt-1 text-sm text-[#64748B] dark:text-slate-300">
+              Master FAANG &amp; Systems Engineering interviews alongside University EXAM Mid-Sem, End-Sem, and Kernel Lab problems.
             </p>
           </div>
 
@@ -186,11 +186,11 @@ export const QuestionVaultView: React.FC<QuestionVaultViewProps> = ({
             <select
               value={selectedTopic}
               onChange={(e) => setSelectedTopic(e.target.value as TopicId | 'all')}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-950/70 py-2 pl-9 pr-3 text-xs sm:text-sm text-[#1E293B] dark:text-white outline-none focus:border-[#08BD80]"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-950 py-2 pl-9 pr-3 text-xs sm:text-sm text-[#1E293B] dark:text-slate-100 outline-none focus:border-[#08BD80]"
             >
-              <option value="all">All 12 EXAM Modules</option>
+              <option value="all" className="bg-white dark:bg-slate-900">All 12 EXAM Modules</option>
               {modules.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} className="bg-white dark:bg-slate-900">
                   {String(m.moduleNumber).padStart(2, '0')}. {m.shortTitle}
                 </option>
               ))}
@@ -200,23 +200,23 @@ export const QuestionVaultView: React.FC<QuestionVaultViewProps> = ({
           <select
             value={difficultyFilter}
             onChange={(e) => setDifficultyFilter(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-950/70 px-3 py-2 text-xs sm:text-sm text-[#1E293B] dark:text-white outline-none focus:border-[#08BD80]"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FB] dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-[#1E293B] dark:text-slate-100 outline-none focus:border-[#08BD80]"
           >
-            <option value="all">All Difficulties / Types</option>
+            <option value="all" className="bg-white dark:bg-slate-900">All Difficulties / Types</option>
             {vaultTab === 'interview' ? (
               <>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
+                <option value="Easy" className="bg-white dark:bg-slate-900">Easy</option>
+                <option value="Medium" className="bg-white dark:bg-slate-900">Medium</option>
+                <option value="Hard" className="bg-white dark:bg-slate-900">Hard</option>
               </>
             ) : (
               <>
-                <option value="Mid-Sem">Mid-Sem</option>
-                <option value="End-Sem">End-Sem</option>
-                <option value="Lab / Kernel">Lab / Kernel</option>
-                <option value="Standard">Difficulty: Standard</option>
-                <option value="Tough">Difficulty: Tough</option>
-                <option value="Challenge+">Difficulty: Challenge+</option>
+                <option value="Mid-Sem" className="bg-white dark:bg-slate-900">Mid-Sem</option>
+                <option value="End-Sem" className="bg-white dark:bg-slate-900">End-Sem</option>
+                <option value="Lab / Kernel" className="bg-white dark:bg-slate-900">Lab / Kernel</option>
+                <option value="Standard" className="bg-white dark:bg-slate-900">Difficulty: Standard</option>
+                <option value="Tough" className="bg-white dark:bg-slate-900">Difficulty: Tough</option>
+                <option value="Challenge+" className="bg-white dark:bg-slate-900">Difficulty: Challenge+</option>
               </>
             )}
           </select>
@@ -238,8 +238,8 @@ export const QuestionVaultView: React.FC<QuestionVaultViewProps> = ({
       {/* INTERVIEW LIST */}
       {vaultTab === 'interview' && (
         <div className="space-y-3.5">
-          <p className="text-xs font-bold text-[#64748B] dark:text-slate-400">
-            Showing {filteredInterviews.length} of {interviewQuestions.length} interview questions
+          <p className="text-xs font-bold text-[#64748B] dark:text-slate-300">
+            Showing {filteredInterviews.length} of {interviewQuestions.length} interview PROBLEMS
           </p>
           {filteredInterviews.map((iq) => {
             const isOpen = Boolean(expandedIds[iq.id]);
@@ -381,8 +381,8 @@ export const QuestionVaultView: React.FC<QuestionVaultViewProps> = ({
       {/* COLLEGE EXAM LIST */}
       {vaultTab === 'exam' && (
         <div className="space-y-3.5">
-          <p className="text-xs font-bold text-[#64748B] dark:text-slate-400">
-            Showing {filteredExams.length} of {examQuestions.length} EXAM college exam questions
+          <p className="text-xs font-bold text-[#64748B] dark:text-slate-300">
+            Showing {filteredExams.length} of {examQuestions.length} university exam PROBLEMS
           </p>
           {filteredExams.map((eq) => {
             const isOpen = Boolean(expandedIds[eq.id]);

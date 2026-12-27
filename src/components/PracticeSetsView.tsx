@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -37,6 +37,10 @@ interface PracticeSetsViewProps {
   modules: OsTopicModule[];
   onAskAgent: (prompt: string) => void;
   onSelectTopic: (topicId: TopicId) => void;
+  routePaperId?: string | null;
+  routeSetId?: string | null;
+  onRoutePaperChange?: (paperId: string | null) => void;
+  onRouteSetChange?: (setId: string | null) => void;
 }
 
 type DirectoryTab = 'papers' | 'sets';
@@ -240,9 +244,19 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
   modules,
   onAskAgent,
   onSelectTopic,
+  routePaperId,
+  routeSetId,
+  onRoutePaperChange,
+  onRouteSetChange,
 }) => {
-  const [directoryTab, setDirectoryTab] = useState<DirectoryTab>('papers');
-  const [opened, setOpened] = useState<OpenedItem>(null);
+  const [directoryTab, setDirectoryTab] = useState<DirectoryTab>(() =>
+    routeSetId && !routePaperId ? 'sets' : 'papers'
+  );
+  const [opened, setOpened] = useState<OpenedItem>(() => {
+    if (routePaperId) return { kind: 'paper', id: routePaperId };
+    if (routeSetId) return { kind: 'set', id: routeSetId };
+    return null;
+  });
   const [showTopicMatrix, setShowTopicMatrix] = useState(false);
   const [showOverview, setShowOverview] = useState(false);
 
@@ -254,7 +268,69 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
 
   // Optional compact exam timer for the active reader
   const [timerRunning, setTimerRunning] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(90 * 60);
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    if (routePaperId) {
+      const p = drivePapers.find((dp) => dp.id === routePaperId);
+      if (p) return parseDurationMinutes(p.duration) * 60;
+    }
+    if (routeSetId) {
+      const s = practiceSets.find((ps) => ps.id === routeSetId);
+      if (s) return s.durationMinutes * 60;
+    }
+    return 90 * 60;
+  });
+
+  const drivePapersRef = useRef(drivePapers);
+  drivePapersRef.current = drivePapers;
+  const practiceSetsRef = useRef(practiceSets);
+  practiceSetsRef.current = practiceSets;
+
+  const lastSyncedRouteKeyRef = useRef<string>(
+    routePaperId ? `paper:${routePaperId}` : routeSetId ? `set:${routeSetId}` : 'none'
+  );
+
+  // Sync open paper / practice set cleanly with URL route props (Browser Back / Forward & direct links)
+  useEffect(() => {
+    const targetKey = routePaperId
+      ? `paper:${routePaperId}`
+      : routeSetId
+        ? `set:${routeSetId}`
+        : 'none';
+
+    if (targetKey === lastSyncedRouteKeyRef.current) {
+      return;
+    }
+    lastSyncedRouteKeyRef.current = targetKey;
+
+    if (routePaperId) {
+      const matchedPaper = drivePapersRef.current.find((dp) => dp.id === routePaperId);
+      setOpened({ kind: 'paper', id: routePaperId });
+      setDirectoryTab('papers');
+      setShowOverview(false);
+      setTimerRunning(false);
+      if (matchedPaper) {
+        setSecondsLeft(parseDurationMinutes(matchedPaper.duration) * 60);
+      }
+      return;
+    }
+
+    if (routeSetId) {
+      const matchedSet = practiceSetsRef.current.find((ps) => ps.id === routeSetId);
+      setOpened({ kind: 'set', id: routeSetId });
+      setDirectoryTab('sets');
+      setShowOverview(false);
+      setTimerRunning(false);
+      if (matchedSet) {
+        setSecondsLeft(matchedSet.durationMinutes * 60);
+      }
+      return;
+    }
+
+    // Both routePaperId and routeSetId became null/undefined (e.g. Browser Back to /practice)
+    setOpened(null);
+    setShowOverview(false);
+    setTimerRunning(false);
+  }, [routePaperId, routeSetId]);
 
   useEffect(() => {
     try {
@@ -351,25 +427,34 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
   }, [activePaper, activeSet]);
 
   const openPaper = (paper: DrivePaperSummary) => {
+    lastSyncedRouteKeyRef.current = `paper:${paper.id}`;
     setOpened({ kind: 'paper', id: paper.id });
+    setDirectoryTab('papers');
     setShowOverview(false);
     setTimerRunning(false);
     setSecondsLeft(parseDurationMinutes(paper.duration) * 60);
+    onRoutePaperChange?.(paper.id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openPracticeSet = (ps: PracticeSet) => {
+    lastSyncedRouteKeyRef.current = `set:${ps.id}`;
     setOpened({ kind: 'set', id: ps.id });
+    setDirectoryTab('sets');
     setShowOverview(false);
     setTimerRunning(false);
     setSecondsLeft(ps.durationMinutes * 60);
+    onRouteSetChange?.(ps.id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const closeReader = () => {
+    lastSyncedRouteKeyRef.current = 'none';
     setOpened(null);
     setShowOverview(false);
     setTimerRunning(false);
+    onRoutePaperChange?.(null);
+    onRouteSetChange?.(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -464,7 +549,7 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
                     setTimerRunning(false);
                     setSecondsLeft(activeDurationMinutes * 60);
                   }}
-                  className="rounded-lg p-1 text-slate-500 transition hover:bg-slate-200 dark:hover:bg-slate-800"
+                  className="rounded-lg p-1 text-slate-500 dark:text-slate-400 transition hover:bg-slate-200 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   title="Reset timer"
                   aria-label="Reset timer"
                 >
@@ -547,7 +632,7 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
 
             {activePaper && activePaper.topicsTested.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 dark:border-slate-800 pt-3.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
                   Topics:
                 </span>
                 {activePaper.topicsTested.map((tid) => {
@@ -749,7 +834,7 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
                       )}
 
                       {activePanel === 'solution' && (
-                        <div className="mt-5 space-y-4 rounded-xl border border-emerald-200/90 dark:border-emerald-500/30 bg-[#F7FBF9] dark:bg-emerald-950/20 p-4 sm:p-5">
+                        <div className="mt-5 space-y-4 rounded-xl border border-emerald-200/90 dark:border-emerald-500/30 bg-[#F7FBF9] dark:bg-emerald-950/30 p-4 sm:p-5">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#047857] dark:text-emerald-300">
                               <CheckCircle2 className="h-4 w-4 text-[#08BD80]" />
@@ -980,7 +1065,7 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
                 12-Module Topic Coverage Matrix
               </span>
               <div className="flex items-center gap-3">
-                <span className="text-[11px] font-medium text-[#64748B]">
+                <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400">
                   Click any module to open its classroom
                 </span>
                 <button
@@ -1009,7 +1094,7 @@ export const PracticeSetsView: React.FC<PracticeSetsViewProps> = ({
                       <span className="truncate font-bold text-[#1E293B] dark:text-slate-200 group-hover:text-[#047857] dark:group-hover:text-[#08BD80]">
                         {String(m.moduleNumber).padStart(2, '0')}. {m.shortTitle}
                       </span>
-                      <span className="ml-2 shrink-0 font-mono text-[10px] font-bold text-[#64748B]">
+                      <span className="ml-2 shrink-0 font-mono text-[10px] font-bold text-[#64748B] dark:text-slate-400">
                         {inPapers}P · {inSets}Q
                       </span>
                     </div>

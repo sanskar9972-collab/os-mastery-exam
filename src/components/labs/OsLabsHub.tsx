@@ -18,6 +18,7 @@ export type OsLabId = 'cpu' | 'banker' | 'memory' | 'disk' | 'distributed';
 
 export interface OsLabsHubProps {
   initialLabId?: OsLabId;
+  onLabChange?: (labId: OsLabId) => void;
   onAskAgent?: (prompt: string) => void;
 }
 
@@ -80,6 +81,7 @@ const LAB_TABS: LabTabMeta[] = [
 
 export const OsLabsHub: React.FC<OsLabsHubProps> = ({
   initialLabId = 'cpu',
+  onLabChange,
   onAskAgent,
 }) => {
   const [activeLab, setActiveLab] = useState<OsLabId>(initialLabId);
@@ -89,6 +91,11 @@ export const OsLabsHub: React.FC<OsLabsHubProps> = ({
       setActiveLab(initialLabId);
     }
   }, [initialLabId]);
+
+  const handleSelectLab = (labId: OsLabId) => {
+    setActiveLab(labId);
+    onLabChange?.(labId);
+  };
 
   const currentTab =
     LAB_TABS.find((t) => t.id === activeLab) ?? LAB_TABS[0];
@@ -106,8 +113,8 @@ export const OsLabsHub: React.FC<OsLabsHubProps> = ({
               <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 Interactive OS Simulation Labs
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Hands-on exam-grade simulators for EXAM Operating Systems —
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                Hands-on exam-grade simulators for Operating Systems —
                 verify numerical problems, edge cases, and traces live.
               </p>
             </div>
@@ -134,11 +141,11 @@ export const OsLabsHub: React.FC<OsLabsHubProps> = ({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveLab(tab.id)}
+                onClick={() => handleSelectLab(tab.id)}
                 className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
                   active
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                    : 'bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500'
+                    : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-400'
                 }`}
               >
                 <Icon

@@ -1,9 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OS Mastery — Complete Operating Systems Course (EXAM)</title>
+    <title>OS Mastery — Complete Operating Systems Course</title>
+    <style>
+      html.dark,
+      html.dark body {
+        background-color: #0F172A;
+        color: #F1F5F9;
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem('osexam_theme_v3') === 'false') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

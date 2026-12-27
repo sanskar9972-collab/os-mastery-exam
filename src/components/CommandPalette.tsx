@@ -51,10 +51,32 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     const items: Array<{
       id: string;
       kind: 'Module' | 'Lecture' | 'Interview' | 'Exam' | 'Practice' | 'Lab';
+      badge?: string;
       title: string;
       subtitle: string;
       action: () => void;
     }> = [];
+
+    if (
+      q &&
+      (q.includes('problem') ||
+        q.includes('interview') ||
+        q.includes('exam') ||
+        q.includes('q&a') ||
+        q.includes('vault'))
+    ) {
+      items.push({
+        id: 'view-problems',
+        kind: 'Interview',
+        badge: 'PROBLEMS',
+        title: `Open PROBLEMS (${interviewQuestions.length + examQuestions.length}+ Interview & Exam)`,
+        subtitle: 'Browse all curated OS interview & university exam PROBLEMS with model answers',
+        action: () => {
+          onNavigateView('vault');
+          onClose();
+        },
+      });
+    }
 
     modules.forEach((m) => {
       if (
@@ -100,6 +122,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           items.push({
             id: `iq-${iq.id}`,
             kind: 'Interview',
+            badge: 'PROBLEMS · Interview',
             title: iq.question,
             subtitle: `${iq.difficulty} • ${iq.companies.slice(0, 3).join(', ')}`,
             action: () => {
@@ -115,6 +138,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           items.push({
             id: `eq-${eq.id}`,
             kind: 'Exam',
+            badge: 'PROBLEMS · Exam',
             title: eq.question,
             subtitle: `${eq.examType} (${eq.marks}M) • ${eq.questionStyle}`,
             action: () => {
@@ -178,8 +202,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search EXAM topics, Banker's, Linux drivers, YouTube lectures, interview Qs..."
-            className="flex-1 bg-transparent text-sm text-slate-900 dark:text-white outline-none placeholder:text-slate-400"
+            placeholder="Search OS topics, Banker's, Linux drivers, YouTube lectures, PROBLEMS..."
+            className="flex-1 bg-transparent text-sm text-slate-900 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
           />
           <button
             onClick={onClose}
@@ -192,14 +216,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <div className="max-h-[55vh] overflow-y-auto p-2">
           {results.length === 0 ? (
             <div className="p-6 text-center">
-              <p className="text-sm text-slate-500">No direct syllabus match for "{query}".</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No direct syllabus match for "{query}".</p>
               {query.trim() && (
                 <button
                   onClick={() => {
                     onAskAgent(query.trim());
                     onClose();
                   }}
-                  className="mt-3 rounded-xl bg-cyan-600 px-4 py-2 text-xs font-bold text-white hover:bg-cyan-500"
+                  className="mt-3 rounded-xl bg-[#08BD80] px-4 py-2 text-xs font-bold text-white hover:bg-[#06A46F]"
                 >
                   Ask OS Doubt-Clearing Agent: "{query.trim()}"
                 </button>
@@ -223,8 +247,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     {item.subtitle}
                   </div>
                 </div>
-                <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
-                  {item.kind}
+                <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">
+                  {item.badge ?? item.kind}
                 </span>
               </button>
             ))
