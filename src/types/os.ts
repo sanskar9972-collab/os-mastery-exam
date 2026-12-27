@@ -166,6 +166,18 @@ export interface CollegeExamQuestion {
   sourceNote?: string;
 }
 
+export interface ExamPaperQuestion {
+  id: string;
+  qNumber: string; // e.g. 'Q1', 'Q1(a)', 'Q2'
+  marks: number;
+  topicId: TopicId;
+  question: string;
+  givenData?: string;
+  hint1: string;
+  hint2: string;
+  solution: string;
+}
+
 export interface DrivePaperSummary {
   id: string;
   filename: string;
