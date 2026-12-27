@@ -512,7 +512,7 @@ export const DiskSchedulingLab: React.FC<DiskSchedulingLabProps> = ({
               }
               className="mt-3 w-full py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors"
             >
-              Ask OS Tutor: SCAN vs C-SCAN vs LOOK
+              Doubt Agent: SCAN vs C-SCAN vs LOOK
             </button>
           )}
         </div>

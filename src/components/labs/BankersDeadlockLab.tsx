@@ -502,7 +502,7 @@ export const BankersDeadlockLab: React.FC<BankersDeadlockLabProps> = ({
                 }
                 className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
               >
-                Ask OS Tutor: Unsafe vs Deadlock →
+                Doubt Agent: Unsafe vs Deadlock →
               </button>
             </div>
           )}

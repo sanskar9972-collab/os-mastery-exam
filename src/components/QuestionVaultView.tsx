@@ -335,7 +335,7 @@ export const QuestionVaultView: React.FC<QuestionVaultViewProps> = ({
                     className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-[#047857] dark:text-[#08BD80] hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    Ask OS Agent
+                    Doubt Agent
                   </button>
                 </div>
 
@@ -472,7 +472,7 @@ export const QuestionVaultView: React.FC<QuestionVaultViewProps> = ({
                     className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-[#047857] dark:text-[#08BD80] hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    Ask OS Agent
+                    Doubt Agent
                   </button>
                 </div>
 

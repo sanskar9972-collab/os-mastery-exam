@@ -127,7 +127,7 @@ export const OsLabsHub: React.FC<OsLabsHubProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all"
             >
               <Bot className="w-4 h-4" />
-              Ask OS Tutor about {currentTab.label}
+              Doubt Agent: {currentTab.label}
             </button>
           )}
         </div>

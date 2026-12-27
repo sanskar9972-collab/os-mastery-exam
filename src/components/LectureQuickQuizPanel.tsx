@@ -239,7 +239,7 @@ export const LectureQuickQuizPanel: React.FC<LectureQuickQuizPanelProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#08BD80] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#06A46F]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                Quiz Me with AI Tutor
+                Quiz Me with Doubt Agent
               </button>
               {onCloseToPlaylist && (
                 <button
@@ -410,7 +410,7 @@ export const LectureQuickQuizPanel: React.FC<LectureQuickQuizPanelProps> = ({
                           className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#047857] dark:text-[#08BD80] transition hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/20"
                         >
                           <Sparkles className="h-3 w-3" />
-                          Ask Tutor
+                          Doubt Agent
                         </button>
                       </div>
                       <RichText text={q.explanation} />
@@ -457,7 +457,7 @@ export const LectureQuickQuizPanel: React.FC<LectureQuickQuizPanelProps> = ({
                     <p className="mt-0.5 text-xs leading-relaxed text-[#3C4852] dark:text-slate-300">
                       {passed
                         ? 'Verified! Your lecture badge is saved. Ready to continue to the next lesson.'
-                        : 'Revisit the explanations above or ask the OS Tutor to walk through the missed concepts.'}
+                        : 'Revisit the explanations above or open Doubt Agent to walk through the missed concepts.'}
                     </p>
                   </div>
                 </div>
@@ -523,7 +523,7 @@ export const LectureQuickQuizPanel: React.FC<LectureQuickQuizPanelProps> = ({
                       className="inline-flex flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-extrabold text-amber-800 dark:text-amber-300 transition hover:bg-amber-100/70 dark:hover:bg-amber-500/20"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
-                      Ask Tutor to Explain
+                      Ask Doubt Agent
                     </button>
                     {moduleCompleted && onJumpToModuleQuiz && (
                       <button

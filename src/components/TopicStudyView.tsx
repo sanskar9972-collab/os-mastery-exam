@@ -1107,7 +1107,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                         className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
                       >
                         <MessageCircleQuestion className="h-3.5 w-3.5 text-[#08BD80]" />
-                        Ask Doubt
+                        Doubt Agent
                       </button>
                     </div>
                   </div>
@@ -1310,7 +1310,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3.5 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition-colors duration-150 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
                         >
                           <Sparkles className="h-3.5 w-3.5 text-[#08BD80]" />
-                          Explain Deeper with Tutor
+                          Ask Doubt Agent
                         </button>
                       </div>
 
@@ -1481,7 +1481,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                         className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-[#047857] dark:text-[#08BD80] transition hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
-                        Clarify with Agent
+                        Doubt Agent
                       </button>
                     </div>
 
@@ -1790,7 +1790,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                             }
                             className="inline-flex items-center gap-1 text-xs font-bold text-[#047857] dark:text-[#08BD80] hover:underline"
                           >
-                            <Sparkles className="h-3.5 w-3.5" /> Ask Agent
+                            <Sparkles className="h-3.5 w-3.5" /> Doubt Agent
                           </button>
                         </div>
                         <p className="mt-2.5 text-sm sm:text-base font-bold text-[#1E293B] dark:text-white whitespace-pre-line">
@@ -1872,7 +1872,7 @@ export const TopicStudyView: React.FC<TopicStudyViewProps> = ({
                             }
                             className="inline-flex items-center gap-1 text-xs font-bold text-[#047857] dark:text-[#08BD80] hover:underline"
                           >
-                            <Sparkles className="h-3.5 w-3.5" /> Practice with Agent
+                            <Sparkles className="h-3.5 w-3.5" /> Doubt Agent
                           </button>
                         </div>
                         <p className="mt-2.5 text-sm sm:text-base font-bold text-[#1E293B] dark:text-white">

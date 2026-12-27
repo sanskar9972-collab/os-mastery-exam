@@ -673,7 +673,7 @@ export const DistributedSystemsLab: React.FC<DistributedSystemsLabProps> = ({
             }
             className="px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 transition-colors"
           >
-            Ask OS Tutor About Distributed Sync
+            Doubt Agent: Distributed Sync
           </button>
         )}
       </div>

@@ -25,7 +25,7 @@ interface CommandPaletteProps {
   examQuestions: CollegeExamQuestion[];
   practiceSets: PracticeSet[];
   onNavigateTopic: (topicId: TopicId) => void;
-  onNavigateView: (view: 'dashboard' | 'vault' | 'practice' | 'labs' | 'agent') => void;
+  onNavigateView: (view: 'dashboard' | 'vault' | 'practice' | 'labs') => void;
   onAskAgent: (prompt: string) => void;
 }
 
@@ -225,7 +225,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   }}
                   className="mt-3 rounded-xl bg-[#08BD80] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition-colors hover:bg-[#06A46F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/60"
                 >
-                  Ask OS Doubt-Clearing Agent: "{query.trim()}"
+                  Ask Doubt Agent (Gemini / ChatGPT): "{query.trim()}"
                 </button>
               )}
             </div>

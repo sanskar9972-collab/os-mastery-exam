@@ -36,7 +36,8 @@ interface DashboardViewProps {
     playlistMode?: 'module' | 'sequential'
   ) => void;
   onSelectTopic: (topicId: TopicId, lectureId?: string) => void;
-  onNavigateView: (view: 'vault' | 'practice' | 'labs' | 'agent') => void;
+  onNavigateView: (view: 'vault' | 'practice' | 'labs') => void;
+  onOpenDoubtAgent: () => void;
   onOpenLab: (labId: 'cpu' | 'banker' | 'memory' | 'disk' | 'distributed') => void;
 }
 
@@ -91,6 +92,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onResumeLecture,
   onSelectTopic,
   onNavigateView,
+  onOpenDoubtAgent,
   onOpenLab,
 }) => {
   const [unitFilter, setUnitFilter] = useState<string>('all');
@@ -268,8 +270,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               <p className="text-sm sm:text-[15px] leading-relaxed text-[#64748B] dark:text-slate-300 max-w-2xl">
                 {hasSequentialCourse
-                  ? `Master all ${modules.length} OS modules with ${coreLectureCount} structured lectures (Lec 1–${maxCourseLec}), ${practiceSessionCount} focused problem-solving sessions, ${totalQuizzes} concept quizzes, 8 past exam papers, and an inbuilt 24×7 doubt tutor.`
-                  : 'Complete coverage across all 12 OS modules from Interrupts & Deadlocks to Distributed OS, Mobile OS & Linux Device Drivers — with worked numerical sessions, 8 past exam papers, and an inbuilt 24×7 doubt tutor.'}
+                  ? `Master all ${modules.length} OS modules with ${coreLectureCount} structured lectures (Lec 1–${maxCourseLec}), ${practiceSessionCount} focused problem-solving sessions, ${totalQuizzes} concept quizzes, 8 past exam papers, and instant Gemini & ChatGPT doubt clearing.`
+                  : 'Complete coverage across all 12 OS modules from Interrupts & Deadlocks to Distributed OS, Mobile OS & Linux Device Drivers — with worked numerical sessions, 8 past exam papers, and instant Gemini & ChatGPT doubt clearing.'}
               </p>
 
               {/* 4 Clean Stat Pills */}
@@ -318,11 +320,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </button>
 
                 <button
-                  onClick={() => onNavigateView('agent')}
+                  onClick={onOpenDoubtAgent}
                   className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-500/15 px-4 py-3 text-sm font-bold text-[#047857] dark:text-emerald-300 transition-all duration-200 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900"
                 >
                   <MessageCircleQuestion className="h-4 w-4 text-[#08BD80]" />
-                  Ask a Doubt
+                  Doubt Agent
                 </button>
               </div>
             </div>
@@ -843,7 +845,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </button>
 
         <button
-          onClick={() => onNavigateView('agent')}
+          onClick={onOpenDoubtAgent}
           className="group rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-5 text-left shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#08BD80]/55 hover:shadow-lg hover:shadow-emerald-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/50"
         >
           <div className="flex items-center justify-between">
@@ -853,10 +855,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <ArrowRight className="h-4 w-4 text-slate-400 transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#08BD80]" />
           </div>
           <div className="mt-3 font-display text-base font-extrabold text-[#1E293B] dark:text-white">
-            24×7 OS Doubt Tutor
+            Doubt Agent
           </div>
           <p className="mt-1 text-xs leading-relaxed text-[#64748B] dark:text-slate-400">
-            Instant offline numerical &amp; concept solver + optional live Gemini doubt clearing.
+            Jump directly to Google Gemini or ChatGPT to clear any Operating Systems doubt.
           </p>
         </button>
       </section>

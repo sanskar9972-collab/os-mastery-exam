@@ -15,8 +15,7 @@ export type AppRoute =
   | { view: 'topic'; topicId?: TopicId; lectureId?: string }
   | { view: 'practice'; paperId?: string; setId?: string }
   | { view: 'vault' }
-  | { view: 'labs'; labId?: LabId }
-  | { view: 'agent' };
+  | { view: 'labs'; labId?: LabId };
 
 function safeDecode(segment: string): string {
   try {
@@ -74,10 +73,6 @@ export function parseRoute(pathname: string, validTopicIds: TopicId[]): AppRoute
     return { view: 'labs' };
   }
 
-  if (head === 'tutor') {
-    return { view: 'agent' };
-  }
-
   return { view: 'dashboard' };
 }
 
@@ -105,8 +100,6 @@ export function buildRoutePath(route: AppRoute): string {
       return '/problems';
     case 'labs':
       return route.labId ? `/labs/${encodeURIComponent(route.labId)}` : '/labs';
-    case 'agent':
-      return '/tutor';
   }
 }
 

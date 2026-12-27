@@ -199,7 +199,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                     You got <strong>{correctCount}</strong> out of <strong>{questions.length}</strong> right.
                     {conceptMastered
                       ? ' Your grasp of this EXAM module is exam-ready!'
-                      : ' Review the highlighted weak sub-concepts below or ask the OS Tutor Agent to walk through them.'}
+                      : ' Review the highlighted weak sub-concepts below or open Doubt Agent to walk through them.'}
                   </p>
                 </div>
               </div>
@@ -297,7 +297,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                   className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-[#047857] dark:text-[#08BD80] transition hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15"
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
-                  Ask Agent
+                  Doubt Agent
                 </button>
               </div>
 

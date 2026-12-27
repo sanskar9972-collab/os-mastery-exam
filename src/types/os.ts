@@ -216,20 +216,3 @@ export interface PracticeSet {
   calibratedFrom: string;
   problems: PracticeProblem[];
 }
-
-export interface AgentContext {
-  activeView: string;
-  activeTopicId?: TopicId;
-  activeTopicTitle?: string;
-  activeQuestionPrompt?: string;
-}
-
-export interface AgentMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: number;
-  mode?: 'builtin' | 'gemini';
-  relatedTopicIds?: TopicId[];
-  suggestedPrompts?: string[];
-}

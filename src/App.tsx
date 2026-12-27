@@ -13,9 +13,9 @@ import {
   X,
   CheckCircle2,
   PlayCircle,
-  MessageCircleQuestion,
+  ExternalLink,
 } from 'lucide-react';
-import type { AgentContext, OsTopicModule, TopicId } from './types/os';
+import type { OsTopicModule, TopicId } from './types/os';
 import { MODULES_PART_1 } from './data/modulesPart1';
 import { MODULES_PART_2 } from './data/modulesPart2';
 import { INTERVIEW_QUESTIONS, COLLEGE_EXAM_QUESTIONS } from './data/questionBank';
@@ -31,7 +31,7 @@ import { TopicStudyView } from './components/TopicStudyView';
 import { QuestionVaultView } from './components/QuestionVaultView';
 import { PracticeSetsView } from './components/PracticeSetsView';
 import { OsLabsHub } from './components/labs/OsLabsHub';
-import { AgentDrawer } from './components/AgentDrawer';
+import { DoubtAgentModal, type DoubtProvider } from './components/DoubtAgentModal';
 import { CommandPalette } from './components/CommandPalette';
 import { OsBootSplash } from './components/OsBootSplash';
 import {
@@ -42,7 +42,7 @@ import {
   type LabId,
 } from './utils/router';
 
-type MainView = 'dashboard' | 'topic' | 'vault' | 'practice' | 'labs' | 'agent';
+type MainView = 'dashboard' | 'topic' | 'vault' | 'practice' | 'labs';
 
 const THEME_STORAGE_KEY = 'osexam_theme_v3';
 const LAST_LECTURE_STORAGE_KEY = 'osexam_last_lecture';
@@ -116,8 +116,6 @@ function getPageTitle(view: MainView): string {
       return 'OS Mastery — PROBLEMS';
     case 'labs':
       return 'OS Mastery — OS Labs';
-    case 'agent':
-      return 'OS Mastery — Doubt Agent';
   }
 }
 
@@ -218,9 +216,11 @@ export default function App() {
   const [activeSetId, setActiveSetId] = useState<string | undefined>(initialHydration.setId);
   const [activeLabId, setActiveLabId] = useState<LabId>(initialHydration.labId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [agentOpen, setAgentOpen] = useState(false);
+  const [doubtModalOpen, setDoubtModalOpen] = useState(false);
+  const [doubtPrompt, setDoubtPrompt] = useState<string>('');
+  const [doubtToast, setDoubtToast] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [externalPrompt, setExternalPrompt] = useState<{ text: string; id: number } | null>(null);
+  const doubtToastTimerRef = useRef<number | null>(null);
 
   const activeViewRef = useRef<MainView>(activeView);
   activeViewRef.current = activeView;
@@ -468,8 +468,6 @@ export default function App() {
       pushRoute({ view: 'dashboard' });
     } else if (view === 'vault') {
       pushRoute({ view: 'vault' });
-    } else if (view === 'agent') {
-      pushRoute({ view: 'agent' });
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -507,12 +505,26 @@ export default function App() {
     }
   }, []);
 
-  const handleAskAgent = (prompt: string) => {
-    setExternalPrompt({ text: prompt, id: Date.now() });
-    if (activeView !== 'agent') {
-      setAgentOpen(true);
+  const handleAskAgent = useCallback((prompt = '') => {
+    setMobileMenuOpen(false);
+    setDoubtPrompt(prompt);
+    setDoubtModalOpen(true);
+  }, []);
+
+  const handleDoubtRedirected = useCallback((provider: DoubtProvider, copiedPrompt: boolean) => {
+    if (!copiedPrompt) return;
+    const msg =
+      provider === 'gemini'
+        ? 'Opened Gemini — your doubt is copied (press Ctrl+V to paste)'
+        : 'Opened ChatGPT with your doubt ready';
+    setDoubtToast(msg);
+    if (doubtToastTimerRef.current) {
+      window.clearTimeout(doubtToastTimerRef.current);
     }
-  };
+    doubtToastTimerRef.current = window.setTimeout(() => {
+      setDoubtToast(null);
+    }, 3600);
+  }, []);
 
   const handleToggleWatchedLecture = (lectureId: string) => {
     const normalizedId = normalizeLecId(lectureId);
@@ -557,12 +569,6 @@ export default function App() {
     );
   };
 
-  const agentContext: AgentContext = {
-    activeView,
-    activeTopicId: activeView === 'topic' ? activeModule?.id : undefined,
-    activeTopicTitle: activeView === 'topic' ? activeModule?.title : undefined,
-  };
-
   const masteredCount = allModules.filter((m) => (quizScores[m.id] ?? 0) >= 75).length;
 
   const navItems: Array<{ id: MainView; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -571,7 +577,6 @@ export default function App() {
     { id: 'practice', label: 'Practice Sets', icon: FileText },
     { id: 'vault', label: 'PROBLEMS', icon: Briefcase },
     { id: 'labs', label: 'OS Labs', icon: FlaskConical },
-    { id: 'agent', label: 'Doubt Agent', icon: Sparkles },
   ];
 
   return (
@@ -674,11 +679,13 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => setAgentOpen(true)}
+              onClick={() => handleAskAgent('')}
               className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-[#08BD80] px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-[#08BD80]/25 transition-all duration-150 hover:bg-[#06A46F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08BD80]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B1120]"
+              title="Open Doubt Agent (Gemini or ChatGPT)"
             >
-              <MessageCircleQuestion className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Ask a Doubt</span>
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">Doubt Agent</span>
+              <ExternalLink className="h-3 w-3 shrink-0 opacity-85 hidden sm:inline" />
             </button>
           </div>
         </div>
@@ -730,6 +737,13 @@ export default function App() {
                   </button>
                 );
               })}
+              <button
+                onClick={() => handleAskAgent('')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3 py-2 text-xs font-bold text-[#047857] dark:text-emerald-300 transition hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#08BD80]" />
+                <span className="truncate">Doubt Agent</span>
+              </button>
             </div>
 
             <div className="mt-4 mb-2.5 flex items-center justify-between px-1">
@@ -800,6 +814,7 @@ export default function App() {
             onResumeLecture={handleResumeLecture}
             onSelectTopic={handleSelectTopic}
             onNavigateView={(v) => handleNavigateView(v)}
+            onOpenDoubtAgent={() => handleAskAgent('')}
             onOpenLab={handleOpenLab}
           />
         )}
@@ -866,39 +881,26 @@ export default function App() {
             onAskAgent={handleAskAgent}
           />
         )}
-
-        {activeView === 'agent' && (
-          <div className="h-[calc(100vh-7.5rem)]">
-            <AgentDrawer
-              isOpen={true}
-              onClose={() => handleNavigateView('dashboard')}
-              context={agentContext}
-              modules={allModules}
-              interviewQuestions={INTERVIEW_QUESTIONS}
-              examQuestions={COLLEGE_EXAM_QUESTIONS}
-              practiceSets={PRACTICE_SETS}
-              externalPrompt={externalPrompt}
-              onNavigateTopic={handleSelectTopic}
-              embedded={true}
-            />
-          </div>
-        )}
       </main>
 
-      {/* Persistent Slide-Over OS Doubt-Clearing Agent */}
-      {activeView !== 'agent' && (
-        <AgentDrawer
-          isOpen={agentOpen}
-          onClose={() => setAgentOpen(false)}
-          context={agentContext}
-          modules={allModules}
-          interviewQuestions={INTERVIEW_QUESTIONS}
-          examQuestions={COLLEGE_EXAM_QUESTIONS}
-          practiceSets={PRACTICE_SETS}
-          externalPrompt={externalPrompt}
-          onNavigateTopic={handleSelectTopic}
-          embedded={false}
-        />
+      {/* Doubt Agent Redirect Chooser Modal (Gemini or ChatGPT) */}
+      <DoubtAgentModal
+        isOpen={doubtModalOpen}
+        initialPrompt={doubtPrompt}
+        onClose={() => setDoubtModalOpen(false)}
+        onRedirected={handleDoubtRedirected}
+      />
+
+      {/* Brief Clipboard Confirmation Toast */}
+      {doubtToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl border border-emerald-500/35 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-emerald-200 shadow-xl backdrop-blur-md"
+        >
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#08BD80]" />
+          <span>{doubtToast}</span>
+        </div>
       )}
 
       {/* Command Palette */}
